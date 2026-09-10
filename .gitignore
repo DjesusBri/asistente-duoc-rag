@@ -1,0 +1,11 @@
+.env
+
+__pycache__/
+*.pyc
+
+.venv/
+venv/
+
+vectorstore_duoc/
+
+.DS_Store
