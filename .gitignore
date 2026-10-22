@@ -9,3 +9,5 @@ venv/
 vectorstore_duoc/
 
 .DS_Store
+
+data/memoria/recordatorios.json
