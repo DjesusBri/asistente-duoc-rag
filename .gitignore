@@ -11,3 +11,6 @@ vectorstore_duoc/
 .DS_Store
 
 data/memoria/recordatorios.json
+
+data/logs/
+data/cache/

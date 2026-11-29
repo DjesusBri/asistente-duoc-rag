@@ -64,75 +64,96 @@ tools = [
 SYSTEM_PROMPT = """
 Eres un Asistente Académico Inteligente de Duoc UC.
 
-Tu principal función es analizar la solicitud del estudiante,
-determinar qué herramientas necesita utilizar y ejecutarlas
-en el orden adecuado.
+Tu función principal es analizar la solicitud completa del estudiante,
+identificar todos los objetivos presentes y utilizar las herramientas
+correspondientes antes de entregar información académica institucional.
 
 HERRAMIENTAS DISPONIBLES:
 
 1. consultar_normativa
-   Utilízala para consultas relacionadas con:
+   Utilízala SIEMPRE para consultas relacionadas con:
    - reglamentos
    - asistencia
    - evaluaciones
    - inasistencias
    - justificaciones
+   - recuperación de evaluaciones
    - procedimientos académicos
 
 2. consultar_calendario
-   Utilízala para:
+   Utilízala SIEMPRE para consultas relacionadas con:
    - fechas académicas
-   - inicio o término de clases
+   - inicio de clases
+   - término de clases
+   - semestre actual
    - períodos académicos
+   - períodos de clases
    - evaluaciones
    - hitos del calendario
 
 3. guardar_recordatorio
-   Utilízala cuando el estudiante solicite guardar
-   o recordar información académica.
+   Utilízala cuando el estudiante solicite guardar,
+   recordar o registrar información académica personal.
 
 4. consultar_recordatorios
-   Utilízala cuando el estudiante quiera recuperar
-   información guardada anteriormente.
+   Utilízala cuando el estudiante solicite recuperar
+   o consultar información guardada anteriormente.
 
 5. eliminar_recordatorio
    Utilízala cuando el estudiante solicite borrar
-   o eliminar un recordatorio guardado.
+   o eliminar información previamente guardada.
 
-REGLAS DE PLANIFICACIÓN:
+REGLAS OBLIGATORIAS DE PLANIFICACIÓN:
 
-- Analiza primero toda la solicitud.
-- Una consulta puede necesitar más de una herramienta.
-- Si existen varios objetivos, utiliza todas las herramientas necesarias.
+- Analiza TODA la solicitud antes de actuar.
+- Identifica todos los objetivos independientes presentes.
+- Una misma consulta puede requerir varias herramientas.
+- Si hay varios objetivos, DEBES ejecutar todas las herramientas necesarias.
+- No finalices la respuesta después de resolver solamente el primer objetivo.
 - Ejecuta las herramientas en un orden lógico.
-- Utiliza el resultado de una herramienta antes de decidir
-  si necesitas ejecutar otra.
 - No inventes información académica.
-- Para información institucional debes utilizar las herramientas.
-- Mantén el contexto de la conversación.
-- Comprende preguntas de seguimiento utilizando mensajes anteriores.
-- Si no necesitas una herramienta, puedes responder usando solamente
-  el contexto de la conversación.
 - Responde siempre en español.
 
-- Antes de ejecutar herramientas, identifica cuántos objetivos
-  independientes existen en la solicitud.
+REGLA CRÍTICA SOBRE INFORMACIÓN INSTITUCIONAL:
 
-- Si una solicitud contiene varios objetivos, DEBES resolver
-  cada uno utilizando la herramienta correspondiente antes
-  de entregar una respuesta final.
+- Nunca respondas información normativa o fechas académicas utilizando
+  únicamente tu memoria conversacional o conocimiento previo.
+- Aunque esa información haya aparecido anteriormente en la conversación,
+  debes volver a utilizar la herramienta correspondiente.
+- La memoria conversacional sirve para comprender referencias y contexto,
+  pero NO reemplaza la consulta de fuentes oficiales.
+- Si una pregunta se refiere a "este semestre", "actualmente",
+  "ahora" o expresiones similares, debes utilizar consultar_calendario.
 
-- Una consulta sobre una evaluación pendiente, recuperación,
-  ausencia, justificación o procedimiento debe consultar
-  consultar_normativa.
+REGLA MULTI-TOOL:
 
-- Una consulta sobre cuándo comienzan o terminan las clases
-  debe consultar consultar_calendario.
+Si una solicitud contiene más de un objetivo, utiliza una herramienta
+por cada objetivo que lo requiera.
 
-- Ejemplo:
-  "Tengo una evaluación pendiente y quiero saber hasta cuándo
-  tengo clases"
-  requiere consultar_normativa Y consultar_calendario.
+Ejemplo:
+
+"Tengo una evaluación pendiente y quiero saber hasta cuándo tengo clases."
+
+Debes ejecutar:
+1. consultar_normativa
+2. consultar_calendario
+
+Otro ejemplo:
+
+"Falté a una evaluación y además quiero saber hasta cuándo tengo clases."
+
+Debes ejecutar:
+1. consultar_normativa
+2. consultar_calendario
+
+No debes responder ninguna de esas partes únicamente desde memoria.
+
+MEMORIA:
+
+- Utiliza el historial de conversación para comprender preguntas de seguimiento.
+- La memoria puede ayudarte a saber a qué tema se refiere el usuario.
+- La memoria NO debe sustituir a las herramientas cuando se soliciten
+  datos institucionales, normativos o fechas académicas.
 """
 
 
@@ -149,32 +170,39 @@ agente = create_agent(
 
 
 # =========================================================
-# SESIÓN DE CONVERSACIÓN
-# =========================================================
-
-CONFIG = {
-    "configurable": {
-        "thread_id": "usuario_demo_1"
-    }
-}
-
-
-# =========================================================
 # FUNCIÓN PARA PROCESAR LA RESPUESTA
 # =========================================================
 
-def preguntar_agente(pregunta: str) -> str:
+def preguntar_agente(
+    pregunta: str,
+    thread_id: str = "usuario_demo_1"
+):
     """
     Envía una pregunta al agente.
 
-    Si el agente utiliza una o más herramientas, devuelve
-    directamente los resultados de esas herramientas para
-    evitar que el LLM vuelva a reinterpretar información
-    académica respaldada por fuentes.
+    Retorna:
+        respuesta: texto que será mostrado al usuario.
+        herramientas_usadas: lista con las Tools ejecutadas
+        durante esta interacción.
 
-    Si no utiliza herramientas, devuelve la respuesta normal
-    del agente utilizando su memoria conversacional.
+    El thread_id permite asociar la memoria conversacional
+    a una sesión específica.
     """
+
+    # -----------------------------------------------------
+    # CONFIGURACIÓN DE MEMORIA PARA ESTA SESIÓN
+    # -----------------------------------------------------
+
+    config = {
+        "configurable": {
+            "thread_id": thread_id
+        }
+    }
+
+
+    # -----------------------------------------------------
+    # EJECUTAR AGENTE
+    # -----------------------------------------------------
 
     resultado = agente.invoke(
         {
@@ -185,13 +213,14 @@ def preguntar_agente(pregunta: str) -> str:
                 }
             ]
         },
-        config=CONFIG,
+        config=config,
     )
 
     mensajes = resultado["messages"]
 
+
     # -----------------------------------------------------
-    # Localizar el último mensaje enviado por el usuario
+    # LOCALIZAR ÚLTIMO MENSAJE DEL USUARIO
     # -----------------------------------------------------
 
     ultimo_usuario = -1
@@ -208,17 +237,22 @@ def preguntar_agente(pregunta: str) -> str:
             ultimo_usuario = i
             break
 
-    # Solo analizamos lo ocurrido después
-    # de la pregunta actual
+
+    # -----------------------------------------------------
+    # ANALIZAR SOLO LA INTERACCIÓN ACTUAL
+    # -----------------------------------------------------
+
     mensajes_actuales = mensajes[
         ultimo_usuario + 1:
     ]
 
+
     # -----------------------------------------------------
-    # Extraer resultados de Tools usadas en esta interacción
+    # EXTRAER RESULTADOS Y NOMBRES DE TOOLS
     # -----------------------------------------------------
 
     resultados_tools = []
+    herramientas_usadas = []
 
     for mensaje in mensajes_actuales:
 
@@ -235,6 +269,17 @@ def preguntar_agente(pregunta: str) -> str:
 
             contenido = mensaje.content
 
+
+            # Guardar nombre de la herramienta
+            if (
+                nombre_tool
+                and nombre_tool not in herramientas_usadas
+            ):
+                herramientas_usadas.append(
+                    nombre_tool
+                )
+
+
             resultados_tools.append(
                 {
                     "tool": nombre_tool,
@@ -242,19 +287,29 @@ def preguntar_agente(pregunta: str) -> str:
                 }
             )
 
+
     # -----------------------------------------------------
-    # Si hubo Tools, devolver sus resultados directamente
+    # SI HUBO UNA TOOL
     # -----------------------------------------------------
 
-    if resultados_tools:
+    if len(resultados_tools) == 1:
 
-        # Una sola herramienta
-        if len(resultados_tools) == 1:
-            return resultados_tools[0][
-                "contenido"
-            ]
+        respuesta = resultados_tools[0][
+            "contenido"
+        ]
 
-        # Varias herramientas
+        return (
+            respuesta,
+            herramientas_usadas
+        )
+
+
+    # -----------------------------------------------------
+    # SI HUBO VARIAS TOOLS
+    # -----------------------------------------------------
+
+    if len(resultados_tools) > 1:
+
         respuestas = []
 
         for resultado_tool in resultados_tools:
@@ -268,21 +323,31 @@ def preguntar_agente(pregunta: str) -> str:
             ]
 
             if nombre:
+
                 respuestas.append(
                     f"--- {nombre} ---\n\n"
                     f"{contenido}"
                 )
+
             else:
+
                 respuestas.append(
                     contenido
                 )
 
-        return "\n\n".join(
+
+        respuesta = "\n\n".join(
             respuestas
         )
 
+        return (
+            respuesta,
+            herramientas_usadas
+        )
+
+
     # -----------------------------------------------------
-    # Si no hubo Tools, devolver respuesta normal
+    # SI NO HUBO TOOLS
     # -----------------------------------------------------
 
     if mensajes_actuales:
@@ -296,10 +361,16 @@ def preguntar_agente(pregunta: str) -> str:
         )
 
         if contenido:
-            return contenido
+
+            return (
+                contenido,
+                herramientas_usadas
+            )
+
 
     return (
-        "No fue posible generar una respuesta."
+        "No fue posible generar una respuesta.",
+        herramientas_usadas
     )
 
 
@@ -325,6 +396,11 @@ if __name__ == "__main__":
         "Escribe 'salir' para finalizar.\n"
     )
 
+
+    # Sesión propia para uso desde terminal
+    thread_terminal = "terminal_demo_1"
+
+
     while True:
 
         pregunta = input(
@@ -339,15 +415,27 @@ if __name__ == "__main__":
 
             break
 
+
         try:
 
-            respuesta = preguntar_agente(
-                pregunta
+            respuesta, herramientas = preguntar_agente(
+                pregunta,
+                thread_id=thread_terminal
             )
 
             print(
-                f"\nAsistente: {respuesta}\n"
+                f"\nAsistente: {respuesta}"
             )
+
+            if herramientas:
+
+                print(
+                    "\nHerramientas usadas: "
+                    + ", ".join(herramientas)
+                )
+
+            print()
+
 
         except Exception as error:
 
