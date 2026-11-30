@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#0B3B6F"
+backgroundColor = "#F7F8FB"
+secondaryBackgroundColor = "#EAEEF5"
+textColor = "#1C2433"
+linkColor = "#0B3B6F"
+borderColor = "#D5DCE8"
+baseRadius = "0.6rem"
+font = "Atkinson Hyperlegible:https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
+headingFont = "Crimson Pro:https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#0B3B6F"
+textColor = "#E8EEF7"
+secondaryBackgroundColor = "#123F78"
+borderColor = "#2A578C"

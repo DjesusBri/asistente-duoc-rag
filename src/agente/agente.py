@@ -21,18 +21,28 @@ from tools import (
 
 load_dotenv()
 
-MODELO = os.getenv(
+MODELO_PRINCIPAL = os.getenv(
     "LLM_MODEL",
     "openai/gpt-oss-120b"
 )
 
+MODELO_FALLBACK = os.getenv(
+    "LLM_MODEL_FALLBACK",
+    "openai/gpt-oss-20b"
+)
+
 
 # =========================================================
-# MODELO LLM
+# MODELOS LLM
 # =========================================================
 
-llm = ChatGroq(
-    model=MODELO,
+llm_principal = ChatGroq(
+    model=MODELO_PRINCIPAL,
+    temperature=0.0,
+)
+
+llm_fallback = ChatGroq(
+    model=MODELO_FALLBACK,
     temperature=0.0,
 )
 
@@ -158,11 +168,18 @@ MEMORIA:
 
 
 # =========================================================
-# CREACIÓN DEL AGENTE
+# CREACIÓN DE LOS AGENTES
 # =========================================================
 
-agente = create_agent(
-    model=llm,
+agente_principal = create_agent(
+    model=llm_principal,
+    tools=tools,
+    system_prompt=SYSTEM_PROMPT,
+    checkpointer=memoria_corta,
+)
+
+agente_fallback = create_agent(
+    model=llm_fallback,
     tools=tools,
     system_prompt=SYSTEM_PROMPT,
     checkpointer=memoria_corta,
@@ -181,16 +198,26 @@ def preguntar_agente(
     Envía una pregunta al agente.
 
     Retorna:
-        respuesta: texto que será mostrado al usuario.
-        herramientas_usadas: lista con las Tools ejecutadas
-        durante esta interacción.
+        respuesta:
+            Texto que será mostrado al usuario.
 
-    El thread_id permite asociar la memoria conversacional
-    a una sesión específica.
+        herramientas_usadas:
+            Lista con las Tools ejecutadas durante
+            esta interacción.
+
+        modelo_utilizado:
+            Modelo que respondió finalmente.
+
+        fallback_activado:
+            Indica si fue necesario utilizar
+            el modelo de respaldo.
+
+    El thread_id permite asociar la memoria
+    conversacional a una sesión específica.
     """
 
     # -----------------------------------------------------
-    # CONFIGURACIÓN DE MEMORIA PARA ESTA SESIÓN
+    # CONFIGURACIÓN DE MEMORIA
     # -----------------------------------------------------
 
     config = {
@@ -199,25 +226,54 @@ def preguntar_agente(
         }
     }
 
+    # -----------------------------------------------------
+    # EJECUTAR MODELO PRINCIPAL / FALLBACK
+    # -----------------------------------------------------
+
+    modelo_utilizado = MODELO_PRINCIPAL
+    fallback_activado = False
+
+    try:
+
+        resultado = agente_principal.invoke(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": pregunta,
+                    }
+                ]
+            },
+            config=config,
+        )
+
+    except Exception as error_principal:
+
+        print(
+            "Modelo principal falló: "
+            f"{error_principal}"
+        )
+
+        fallback_activado = True
+        modelo_utilizado = MODELO_FALLBACK
+
+        resultado = agente_fallback.invoke(
+            {
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": pregunta,
+                    }
+                ]
+            },
+            config=config,
+        )
 
     # -----------------------------------------------------
-    # EJECUTAR AGENTE
+    # MENSAJES GENERADOS
     # -----------------------------------------------------
-
-    resultado = agente.invoke(
-        {
-            "messages": [
-                {
-                    "role": "user",
-                    "content": pregunta,
-                }
-            ]
-        },
-        config=config,
-    )
 
     mensajes = resultado["messages"]
-
 
     # -----------------------------------------------------
     # LOCALIZAR ÚLTIMO MENSAJE DEL USUARIO
@@ -230,6 +286,7 @@ def preguntar_agente(
         -1,
         -1
     ):
+
         if isinstance(
             mensajes[i],
             HumanMessage
@@ -237,18 +294,16 @@ def preguntar_agente(
             ultimo_usuario = i
             break
 
-
     # -----------------------------------------------------
-    # ANALIZAR SOLO LA INTERACCIÓN ACTUAL
+    # ANALIZAR SOLO INTERACCIÓN ACTUAL
     # -----------------------------------------------------
 
     mensajes_actuales = mensajes[
         ultimo_usuario + 1:
     ]
 
-
     # -----------------------------------------------------
-    # EXTRAER RESULTADOS Y NOMBRES DE TOOLS
+    # EXTRAER TOOLS UTILIZADAS
     # -----------------------------------------------------
 
     resultados_tools = []
@@ -269,16 +324,15 @@ def preguntar_agente(
 
             contenido = mensaje.content
 
-
-            # Guardar nombre de la herramienta
             if (
                 nombre_tool
-                and nombre_tool not in herramientas_usadas
+                and nombre_tool
+                not in herramientas_usadas
             ):
+
                 herramientas_usadas.append(
                     nombre_tool
                 )
-
 
             resultados_tools.append(
                 {
@@ -286,7 +340,6 @@ def preguntar_agente(
                     "contenido": contenido
                 }
             )
-
 
     # -----------------------------------------------------
     # SI HUBO UNA TOOL
@@ -300,9 +353,10 @@ def preguntar_agente(
 
         return (
             respuesta,
-            herramientas_usadas
+            herramientas_usadas,
+            modelo_utilizado,
+            fallback_activado
         )
-
 
     # -----------------------------------------------------
     # SI HUBO VARIAS TOOLS
@@ -335,16 +389,16 @@ def preguntar_agente(
                     contenido
                 )
 
-
         respuesta = "\n\n".join(
             respuestas
         )
 
         return (
             respuesta,
-            herramientas_usadas
+            herramientas_usadas,
+            modelo_utilizado,
+            fallback_activado
         )
-
 
     # -----------------------------------------------------
     # SI NO HUBO TOOLS
@@ -364,13 +418,20 @@ def preguntar_agente(
 
             return (
                 contenido,
-                herramientas_usadas
+                herramientas_usadas,
+                modelo_utilizado,
+                fallback_activado
             )
 
+    # -----------------------------------------------------
+    # RESPUESTA DE SEGURIDAD
+    # -----------------------------------------------------
 
     return (
         "No fue posible generar una respuesta.",
-        herramientas_usadas
+        herramientas_usadas,
+        modelo_utilizado,
+        fallback_activado
     )
 
 
@@ -393,13 +454,18 @@ if __name__ == "__main__":
     )
 
     print(
+        f"Modelo principal: {MODELO_PRINCIPAL}"
+    )
+
+    print(
+        f"Modelo fallback: {MODELO_FALLBACK}"
+    )
+
+    print(
         "Escribe 'salir' para finalizar.\n"
     )
 
-
-    # Sesión propia para uso desde terminal
     thread_terminal = "terminal_demo_1"
-
 
     while True:
 
@@ -415,16 +481,30 @@ if __name__ == "__main__":
 
             break
 
-
         try:
 
-            respuesta, herramientas = preguntar_agente(
+            (
+                respuesta,
+                herramientas,
+                modelo_utilizado,
+                fallback_activado
+            ) = preguntar_agente(
                 pregunta,
                 thread_id=thread_terminal
             )
 
             print(
                 f"\nAsistente: {respuesta}"
+            )
+
+            print(
+                "\nModelo utilizado: "
+                f"{modelo_utilizado}"
+            )
+
+            print(
+                "Fallback activado: "
+                f"{fallback_activado}"
             )
 
             if herramientas:
@@ -436,10 +516,9 @@ if __name__ == "__main__":
 
             print()
 
-
         except Exception as error:
 
             print(
-                f"\nError al ejecutar el agente: "
+                "\nError al ejecutar el agente: "
                 f"{error}\n"
             )

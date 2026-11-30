@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 import time
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -25,21 +26,85 @@ from agente.agente import preguntar_agente
 
 from observabilidad.trazabilidad import (
     crear_session_id,
-    crear_trace_id
+    crear_trace_id,
 )
 
 from observabilidad.logger import registrar_evento
 
 from observabilidad.metricas import (
     cargar_logs,
-    calcular_metricas
+    calcular_metricas,
 )
 
 from observabilidad.cache_semantica import (
     buscar_en_cache,
-    guardar_en_cache
+    guardar_en_cache,
 )
 
+
+# =========================================================
+# ESTILO DE GRÁFICOS
+# =========================================================
+
+AZUL = "#0B3B6F"
+AMARILLO = "#E0A100"
+VERDE = "#2E7D32"
+ROJO = "#C62828"
+
+ESTADOS = {
+    "success": "Éxito",
+    "error": "Error",
+}
+
+
+def estilo(grafico, altura=220):
+    # Ejes y grilla discretos para que destaquen los datos
+    return (
+        grafico.properties(height=altura)
+        .configure_axis(
+            gridColor="#E6EAF1",
+            domainColor="#C9D1DE",
+            tickColor="#C9D1DE",
+            labelColor="#5B6678",
+            titleColor="#5B6678",
+            labelFontSize=12,
+            titleFontSize=12,
+            labelLimit=260,
+        )
+        .configure_view(strokeWidth=0)
+        .configure_legend(labelFontSize=12)
+    )
+
+
+def barras_horizontales(df, categoria, valor, color=None):
+    # Barras ordenadas de mayor a menor con el número al final
+    base = alt.Chart(df).encode(
+        y=alt.Y(f"{categoria}:N", sort="-x", title=None),
+        x=alt.X(f"{valor}:Q", title=None, axis=None),
+        tooltip=[f"{categoria}:N", f"{valor}:Q"],
+    )
+
+    barras = base.mark_bar(
+        cornerRadiusEnd=4,
+        size=22,
+        color=AZUL,
+    )
+
+    if color is not None:
+        barras = barras.encode(color=color)
+
+    numeros = base.mark_text(
+        align="left",
+        dx=6,
+        color="#1C2433",
+        fontSize=13,
+        fontWeight="bold",
+    ).encode(text=f"{valor}:Q")
+
+    return estilo(
+        barras + numeros,
+        altura=max(90, 44 * len(df)),
+    )
 
 # =========================================================
 # CONFIGURACIÓN DE PÁGINA
@@ -48,7 +113,7 @@ from observabilidad.cache_semantica import (
 st.set_page_config(
     page_title="Asistente Académico Duoc UC",
     page_icon="🎓",
-    layout="wide"
+    layout="wide",
 )
 
 
@@ -61,8 +126,9 @@ st.markdown(
     <style>
 
     .block-container {
-        padding-top: 2rem;
+        padding-top: 2.5rem;
         padding-bottom: 2rem;
+        max-width: 1100px;
     }
 
     [data-testid="stSidebar"] {
@@ -70,30 +136,97 @@ st.markdown(
         max-width: 280px;
     }
 
-    .estado-agente {
-        padding: 10px 12px;
-        border-radius: 10px;
-        background-color: rgba(46, 204, 113, 0.12);
-        border: 1px solid rgba(46, 204, 113, 0.35);
-        margin-bottom: 15px;
+    /* Encabezado: banda marina con filete amarillo Duoc */
+    .encabezado {
+        background: #0B3B6F;
+        color: #FFFFFF;
+        border-radius: 0.9rem;
+        padding: 1.6rem 1.9rem 1.4rem;
+        margin-bottom: 1.2rem;
+        border-bottom: 5px solid #FFB81C;
     }
 
-    .subtitulo {
-        color: #9CA3AF;
-        font-size: 0.95rem;
-        margin-top: -12px;
-        margin-bottom: 25px;
+    .encabezado h1 {
+        color: #FFFFFF;
+        font-size: 2.3rem;
+        line-height: 1.1;
+        padding: 0;
+        margin: 0 0 0.35rem;
+    }
+
+    .encabezado p {
+        color: #C9D6E8;
+        font-size: 1rem;
+        margin: 0;
+        max-width: 60ch;
+    }
+
+    .estado-agente {
+        padding: 0.7rem 0.85rem;
+        border-radius: 0.6rem;
+        background-color: rgba(255, 184, 28, 0.12);
+        border-left: 3px solid #FFB81C;
+        margin-bottom: 1rem;
+        font-size: 0.92rem;
     }
 
     .info-sesion {
-        font-size: 0.78rem;
-        color: #9CA3AF;
+        font-size: 0.75rem;
+        opacity: 0.75;
         word-break: break-all;
+    }
+
+    /* Pestañas */
+    [data-baseweb="tab"] {
+        font-size: 1rem;
+    }
+
+    /* Mensajes del chat: colores translúcidos para verse bien en tema claro y oscuro */
+    [data-testid="stChatMessage"] {
+        background: rgba(128, 140, 160, 0.07);
+        border: 1px solid rgba(128, 140, 160, 0.22);
+        border-radius: 0.8rem;
+        padding: 0.9rem 1.1rem;
+    }
+
+    /* Tarjetas de métricas */
+    [data-testid="stMetric"] {
+        background: rgba(128, 140, 160, 0.07);
+        border: 1px solid rgba(128, 140, 160, 0.22);
+        border-left: 4px solid #FFB81C;
+        border-radius: 0.6rem;
+        padding: 0.9rem 1.1rem;
+    }
+
+    [data-testid="stMetricLabel"] {
+        opacity: 0.75;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-weight: 700;
+    }
+
+    /* Botón de la barra lateral */
+    [data-testid="stSidebar"] .stButton button {
+        background: #FFB81C;
+        color: #0B3B6F;
+        border: none;
+        font-weight: 700;
+    }
+
+    [data-testid="stSidebar"] .stButton button:hover {
+        background: #FFC94D;
+        color: #0B3B6F;
+    }
+
+    [data-testid="stSidebar"] .stButton button:focus-visible {
+        outline: 2px solid #FFFFFF;
+        outline-offset: 2px;
     }
 
     </style>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
 
@@ -102,10 +235,7 @@ st.markdown(
 # =========================================================
 
 if "session_id" not in st.session_state:
-
-    st.session_state.session_id = (
-        crear_session_id()
-    )
+    st.session_state.session_id = crear_session_id()
 
 
 # =========================================================
@@ -113,7 +243,6 @@ if "session_id" not in st.session_state:
 # =========================================================
 
 if "messages" not in st.session_state:
-
     st.session_state.messages = []
 
 
@@ -123,9 +252,7 @@ if "messages" not in st.session_state:
 
 with st.sidebar:
 
-    st.header(
-        "⚙️ Sistema"
-    )
+    st.header("⚙️ Sistema")
 
     st.markdown(
         """
@@ -134,9 +261,8 @@ with st.sidebar:
         LangChain + RAG + Memoria
         </div>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
-
 
     st.markdown(
         """
@@ -150,17 +276,13 @@ with st.sidebar:
         - 🔍 Trazabilidad
         - 📊 Observabilidad
         - ⚡ Caché semántica
+        - 🔄 Fallback de modelo
         """
     )
 
-
     st.divider()
 
-
-    st.caption(
-        "🔍 Sesión actual"
-    )
-
+    st.caption("🔍 Sesión actual")
 
     st.markdown(
         f"""
@@ -169,23 +291,19 @@ with st.sidebar:
         {st.session_state.session_id}
         </div>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True,
     )
-
 
     st.divider()
 
-
     if st.button(
         "🗑️ Limpiar conversación",
-        use_container_width=True
+        use_container_width=True,
     ):
 
         st.session_state.messages = []
 
-        st.session_state.session_id = (
-            crear_session_id()
-        )
+        st.session_state.session_id = crear_session_id()
 
         st.rerun()
 
@@ -194,18 +312,15 @@ with st.sidebar:
 # ENCABEZADO
 # =========================================================
 
-st.title(
-    "🎓 Asistente Académico Inteligente"
-)
-
 st.markdown(
     """
-    <div class="subtitulo">
-    Agente académico Duoc UC con RAG,
-    memoria, caché y observabilidad.
+    <div class="encabezado">
+    <h1>Asistente Académico Duoc UC</h1>
+    <p>Pregunta por la normativa, el calendario académico
+    o tus recordatorios. Responde con documentos oficiales.</p>
     </div>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
 
@@ -216,7 +331,7 @@ st.markdown(
 tab_chat, tab_dashboard = st.tabs(
     [
         "💬 Asistente",
-        "📊 Observabilidad"
+        "📊 Observabilidad",
     ]
 )
 
@@ -241,7 +356,6 @@ with tab_chat:
                 mensaje["content"]
             )
 
-
     # -----------------------------------------------------
     # INPUT
     # -----------------------------------------------------
@@ -249,7 +363,6 @@ with tab_chat:
     pregunta = st.chat_input(
         "Escribe tu consulta académica..."
     )
-
 
     # -----------------------------------------------------
     # PROCESAR CONSULTA
@@ -260,19 +373,12 @@ with tab_chat:
         st.session_state.messages.append(
             {
                 "role": "user",
-                "content": pregunta
+                "content": pregunta,
             }
         )
 
-
-        with st.chat_message(
-            "user"
-        ):
-
-            st.markdown(
-                pregunta
-            )
-
+        with st.chat_message("user"):
+            st.markdown(pregunta)
 
         # =================================================
         # TRAZABILIDAD
@@ -290,14 +396,15 @@ with tab_chat:
 
         pregunta_cache = None
 
+        modelo_utilizado = None
+
+        fallback_activado = False
 
         # =================================================
         # RESPUESTA
         # =================================================
 
-        with st.chat_message(
-            "assistant"
-        ):
+        with st.chat_message("assistant"):
 
             with st.spinner(
                 "Analizando consulta..."
@@ -312,11 +419,10 @@ with tab_chat:
                     (
                         respuesta_cache,
                         similitud,
-                        pregunta_cache
+                        pregunta_cache,
                     ) = buscar_en_cache(
                         pregunta
                     )
-
 
                     # =====================================
                     # CACHE HIT
@@ -324,19 +430,16 @@ with tab_chat:
 
                     if respuesta_cache:
 
-                        respuesta = (
-                            respuesta_cache
-                        )
+                        respuesta = respuesta_cache
 
                         cache_hit = True
 
                         similitud_cache = round(
                             similitud,
-                            4
+                            4,
                         )
 
                         herramientas_usadas = []
-
 
                     # =====================================
                     # CACHE MISS
@@ -346,14 +449,15 @@ with tab_chat:
 
                         (
                             respuesta,
-                            herramientas_usadas
+                            herramientas_usadas,
+                            modelo_utilizado,
+                            fallback_activado,
                         ) = preguntar_agente(
                             pregunta,
                             thread_id=(
                                 st.session_state.session_id
-                            )
+                            ),
                         )
-
 
                         # Guardar respuesta
                         guardar_en_cache(
@@ -361,9 +465,8 @@ with tab_chat:
                             respuesta=respuesta,
                             herramientas=(
                                 herramientas_usadas
-                            )
+                            ),
                         )
-
 
                     # =====================================
                     # LATENCIA
@@ -374,7 +477,6 @@ with tab_chat:
                     latencia_ms = (
                         fin - inicio
                     ) * 1000
-
 
                     # =====================================
                     # LOG EXITOSO
@@ -392,14 +494,15 @@ with tab_chat:
                             herramientas_usadas
                         ),
                         modelo=(
-                            "openai/gpt-oss-120b"
+                            "cache"
+                            if cache_hit
+                            else modelo_utilizado
                         ),
                         cache_hit=cache_hit,
                         similitud_cache=(
                             similitud_cache
-                        )
+                        ),
                     )
-
 
                     # =====================================
                     # MOSTRAR RESPUESTA
@@ -408,7 +511,6 @@ with tab_chat:
                     st.markdown(
                         respuesta
                     )
-
 
                     # =====================================
                     # INFORMACIÓN TÉCNICA
@@ -423,24 +525,54 @@ with tab_chat:
                             f"`{trace_id}`"
                         )
 
-
                         st.write(
                             f"**Latencia:** "
                             f"{latencia_ms / 1000:.2f} "
                             f"segundos"
                         )
 
-
                         st.write(
                             "**Estado:** ✅ Success"
                         )
 
+                        # =============================
+                        # MODELO / FALLBACK
+                        # =============================
 
-                        st.write(
-                            "**Modelo configurado:** "
-                            "`openai/gpt-oss-120b`"
-                        )
+                        if cache_hit:
 
+                            st.write(
+                                "**Modelo utilizado:** "
+                                "Ninguno — respuesta desde caché"
+                            )
+
+                            st.write(
+                                "**Fallback:** No requerido"
+                            )
+
+                        else:
+
+                            st.write(
+                                f"**Modelo utilizado:** "
+                                f"`{modelo_utilizado}`"
+                            )
+
+                            if fallback_activado:
+
+                                st.warning(
+                                    "⚠️ Se activó el modelo "
+                                    "de respaldo."
+                                )
+
+                                st.write(
+                                    "**Fallback:** Activado"
+                                )
+
+                            else:
+
+                                st.write(
+                                    "**Fallback:** No requerido"
+                                )
 
                         # =============================
                         # CACHE
@@ -466,13 +598,13 @@ with tab_chat:
                             if pregunta_cache:
 
                                 st.write(
-                                    "**Consulta similar encontrada:**"
+                                    "**Consulta similar "
+                                    "encontrada:**"
                                 )
 
                                 st.caption(
                                     pregunta_cache
                                 )
-
 
                         else:
 
@@ -485,7 +617,6 @@ with tab_chat:
                                 "**Llamada al LLM:** "
                                 "Ejecutada"
                             )
-
 
                         # =============================
                         # TOOLS
@@ -518,7 +649,6 @@ with tab_chat:
                                 "Ninguna"
                             )
 
-
                 # =================================================
                 # ERROR
                 # =================================================
@@ -530,7 +660,6 @@ with tab_chat:
                     latencia_ms = (
                         fin - inicio
                     ) * 1000
-
 
                     registrar_evento(
                         session_id=(
@@ -545,25 +674,24 @@ with tab_chat:
                             herramientas_usadas
                         ),
                         modelo=(
-                            "openai/gpt-oss-120b"
+                            modelo_utilizado
+                            if modelo_utilizado
+                            else "desconocido"
                         ),
                         cache_hit=cache_hit,
                         similitud_cache=(
                             similitud_cache
-                        )
+                        ),
                     )
-
 
                     respuesta = (
                         "Ocurrió un error al procesar "
                         f"la consulta: {error}"
                     )
 
-
                     st.error(
                         respuesta
                     )
-
 
                     with st.expander(
                         "🔍 Información del error"
@@ -588,6 +716,18 @@ with tab_chat:
                             f"**Detalle:** `{error}`"
                         )
 
+                        if modelo_utilizado:
+
+                            st.write(
+                                f"**Modelo intentado:** "
+                                f"`{modelo_utilizado}`"
+                            )
+
+                        if fallback_activado:
+
+                            st.write(
+                                "**Fallback:** Activado"
+                            )
 
         # =================================================
         # GUARDAR RESPUESTA EN HISTORIAL
@@ -596,7 +736,7 @@ with tab_chat:
         st.session_state.messages.append(
             {
                 "role": "assistant",
-                "content": respuesta
+                "content": respuesta,
             }
         )
 
@@ -616,7 +756,6 @@ with tab_dashboard:
         "registros reales de ejecución del agente."
     )
 
-
     # =====================================================
     # CARGAR DATOS
     # =====================================================
@@ -624,7 +763,6 @@ with tab_dashboard:
     metricas = calcular_metricas()
 
     df_logs = cargar_logs()
-
 
     # =====================================================
     # MÉTRICAS PRINCIPALES
@@ -634,24 +772,21 @@ with tab_dashboard:
         4
     )
 
-
     with col1:
 
         st.metric(
             "Consultas",
             metricas[
                 "total_consultas"
-            ]
+            ],
         )
-
 
     with col2:
 
         st.metric(
             "Tasa de éxito",
-            f"{metricas['tasa_exito']:.1f}%"
+            f"{metricas['tasa_exito']:.1f}%",
         )
-
 
     with col3:
 
@@ -659,9 +794,8 @@ with tab_dashboard:
             "Latencia promedio",
             (
                 f"{metricas['latencia_promedio_ms'] / 1000:.2f} s"
-            )
+            ),
         )
-
 
     with col4:
 
@@ -669,9 +803,8 @@ with tab_dashboard:
             "Errores",
             metricas[
                 "errores"
-            ]
+            ],
         )
-
 
     # =====================================================
     # SEGUNDA FILA
@@ -681,16 +814,14 @@ with tab_dashboard:
         3
     )
 
-
     with col5:
 
         st.metric(
             "Sesiones",
             metricas[
                 "sesiones"
-            ]
+            ],
         )
-
 
     with col6:
 
@@ -698,20 +829,17 @@ with tab_dashboard:
             "Latencia máxima",
             (
                 f"{metricas['latencia_maxima_ms'] / 1000:.2f} s"
-            )
+            ),
         )
-
 
     with col7:
 
         st.metric(
             "Tasa de error",
-            f"{metricas['tasa_error']:.1f}%"
+            f"{metricas['tasa_error']:.1f}%",
         )
 
-
     st.divider()
-
 
     # =====================================================
     # CACHE
@@ -721,11 +849,9 @@ with tab_dashboard:
         "⚡ Caché semántica"
     )
 
-
     cache1, cache2, cache3 = st.columns(
         3
     )
-
 
     with cache1:
 
@@ -733,17 +859,15 @@ with tab_dashboard:
             "Cache HIT",
             metricas[
                 "cache_hits"
-            ]
+            ],
         )
-
 
     with cache2:
 
         st.metric(
             "Tasa de reutilización",
-            f"{metricas['tasa_cache']:.1f}%"
+            f"{metricas['tasa_cache']:.1f}%",
         )
-
 
     with cache3:
 
@@ -751,12 +875,10 @@ with tab_dashboard:
             "Llamadas LLM evitadas",
             metricas[
                 "llamadas_llm_evitadas"
-            ]
+            ],
         )
 
-
     st.divider()
-
 
     # =====================================================
     # SIN DATOS
@@ -769,7 +891,6 @@ with tab_dashboard:
             "para generar gráficos."
         )
 
-
     else:
 
         # =================================================
@@ -780,128 +901,216 @@ with tab_dashboard:
             "⏱️ Latencia por consulta"
         )
 
-
         df_latencia = df_logs.copy()
 
-
-        df_latencia[
-            "latencia_segundos"
-        ] = (
-            df_latencia[
-                "latencia_ms"
-            ] / 1000
-        )
-
-
-        df_latencia[
-            "consulta_numero"
-        ] = range(
+        df_latencia["Consulta n°"] = range(
             1,
-            len(df_latencia) + 1
+            len(df_latencia) + 1,
         )
 
+        df_latencia["Segundos"] = (
+            df_latencia["latencia_ms"] / 1000
+        ).round(2)
 
-        st.line_chart(
-            df_latencia.set_index(
-                "consulta_numero"
-            )[
-                "latencia_segundos"
-            ]
+        df_latencia["Resultado"] = df_latencia[
+            "estado"
+        ].map(ESTADOS).fillna(df_latencia["estado"])
+
+        promedio_s = metricas["latencia_promedio_ms"] / 1000
+
+        linea = alt.Chart(df_latencia).mark_line(
+            color=AZUL,
+            strokeWidth=2,
+        ).encode(
+            x=alt.X(
+                "Consulta n°:Q",
+                axis=alt.Axis(tickMinStep=1, format="d"),
+            ),
+            y=alt.Y("Segundos:Q", title="Segundos"),
         )
 
+        puntos = alt.Chart(df_latencia).mark_circle(
+            size=90,
+            opacity=1,
+        ).encode(
+            x="Consulta n°:Q",
+            y="Segundos:Q",
+            color=alt.Color(
+                "Resultado:N",
+                scale=alt.Scale(
+                    domain=list(ESTADOS.values()),
+                    range=[VERDE, ROJO],
+                ),
+                legend=alt.Legend(orient="top", title=None),
+            ),
+            tooltip=[
+                alt.Tooltip("Consulta n°:Q"),
+                alt.Tooltip("consulta:N", title="Pregunta"),
+                alt.Tooltip("Segundos:Q", format=".2f"),
+                alt.Tooltip("Resultado:N"),
+            ],
+        )
+
+        regla = alt.Chart(
+            pd.DataFrame({"y": [promedio_s]})
+        ).mark_rule(
+            color=AMARILLO,
+            strokeDash=[6, 4],
+            strokeWidth=2,
+        ).encode(y="y:Q")
+
+        etiqueta_promedio = alt.Chart(
+            pd.DataFrame(
+                {
+                    "y": [promedio_s],
+                    "texto": [f"Promedio {promedio_s:.2f} s"],
+                }
+            )
+        ).mark_text(
+            align="left",
+            dx=6,
+            dy=-8,
+            color="#5B6678",
+            fontSize=12,
+        ).encode(
+            y="y:Q",
+            x=alt.value(0),
+            text="texto:N",
+        )
+
+        st.altair_chart(
+            estilo(
+                linea + puntos + regla + etiqueta_promedio,
+                altura=300,
+            ),
+            use_container_width=True,
+        )
 
         st.caption(
-            "Cada punto representa una ejecución "
-            "registrada del agente."
+            "Cada punto es una pregunta al agente; la línea "
+            "amarilla marca el tiempo promedio. Pasa el mouse "
+            "sobre un punto para ver la pregunta."
         )
-
 
         st.divider()
 
-
         # =================================================
-        # USO DE HERRAMIENTAS
+        # HERRAMIENTAS Y ESTADOS
         # =================================================
-
-        st.subheader(
-            "🛠️ Uso de herramientas"
-        )
-
 
         herramientas = metricas[
             "herramientas"
         ]
 
+        col_tools, col_estados = st.columns(2)
 
-        if herramientas:
+        with col_tools:
 
-            df_tools = pd.DataFrame(
-                list(
-                    herramientas.items()
+            st.subheader(
+                "🛠️ Uso de herramientas"
+            )
+
+            if herramientas:
+
+                df_tools = pd.DataFrame(
+                    list(herramientas.items()),
+                    columns=["Herramienta", "Usos"],
+                )
+
+                st.altair_chart(
+                    barras_horizontales(
+                        df_tools,
+                        "Herramienta",
+                        "Usos",
+                    ),
+                    use_container_width=True,
+                )
+
+            else:
+
+                st.info(
+                    "Aún no hay herramientas "
+                    "registradas."
+                )
+
+        with col_estados:
+
+            st.subheader(
+                "✅ Resultado de ejecuciones"
+            )
+
+            estados = (
+                df_logs["estado"]
+                .map(ESTADOS)
+                .fillna(df_logs["estado"])
+                .value_counts()
+                .reset_index()
+            )
+
+            estados.columns = [
+                "Resultado",
+                "Cantidad",
+            ]
+
+            st.altair_chart(
+                barras_horizontales(
+                    estados,
+                    "Resultado",
+                    "Cantidad",
+                    color=alt.Color(
+                        "Resultado:N",
+                        scale=alt.Scale(
+                            domain=list(ESTADOS.values()),
+                            range=[VERDE, ROJO],
+                        ),
+                        legend=None,
+                    ),
                 ),
-                columns=[
-                    "Herramienta",
-                    "Usos"
-                ]
+                use_container_width=True,
             )
 
-            df_tools = df_tools.set_index(
-                "Herramienta"
+        st.divider()
+
+        # =================================================
+        # MODELOS UTILIZADOS
+        # =================================================
+
+        st.subheader(
+            "🤖 Modelos utilizados"
+        )
+
+        if "modelo" in df_logs.columns:
+
+            modelos = (
+                df_logs["modelo"]
+                .fillna("desconocido")
+                .replace({"cache": "Caché (sin modelo)"})
+                .value_counts()
+                .reset_index()
             )
 
+            modelos.columns = [
+                "Modelo",
+                "Ejecuciones",
+            ]
 
-            st.bar_chart(
-                df_tools
+            st.altair_chart(
+                barras_horizontales(
+                    modelos,
+                    "Modelo",
+                    "Ejecuciones",
+                ),
+                use_container_width=True,
             )
-
 
         else:
 
             st.info(
-                "Aún no hay herramientas "
-                "registradas."
+                "Aún no hay información "
+                "de modelos registrada."
             )
 
-
         st.divider()
-
-
-        # =================================================
-        # ESTADOS
-        # =================================================
-
-        st.subheader(
-            "✅ Estado de ejecuciones"
-        )
-
-
-        estados = (
-            df_logs[
-                "estado"
-            ]
-            .value_counts()
-            .reset_index()
-        )
-
-
-        estados.columns = [
-            "Estado",
-            "Cantidad"
-        ]
-
-
-        estados = estados.set_index(
-            "Estado"
-        )
-
-
-        st.bar_chart(
-            estados
-        )
-
-
-        st.divider()
-
 
         # =================================================
         # TRAZAS
@@ -910,7 +1119,6 @@ with tab_dashboard:
         st.subheader(
             "🔍 Trazas recientes"
         )
-
 
         columnas = [
             "timestamp",
@@ -921,9 +1129,8 @@ with tab_dashboard:
             "herramientas",
             "modelo",
             "cache_hit",
-            "similitud_cache"
+            "similitud_cache",
         ]
-
 
         columnas_disponibles = [
             columna
@@ -931,14 +1138,12 @@ with tab_dashboard:
             if columna in df_logs.columns
         ]
 
-
         df_tabla = (
             df_logs[
                 columnas_disponibles
             ]
             .copy()
         )
-
 
         if (
             "latencia_ms"
@@ -950,24 +1155,65 @@ with tab_dashboard:
             ] = (
                 df_tabla[
                     "latencia_ms"
-                ].round(
-                    2
-                )
-            )
+                ] / 1000
+            ).round(2)
 
+        if "estado" in df_tabla.columns:
+
+            df_tabla["estado"] = (
+                df_tabla["estado"]
+                .map(ESTADOS)
+                .fillna(df_tabla["estado"])
+            )
 
         st.dataframe(
             df_tabla.sort_values(
                 "timestamp",
-                ascending=False
+                ascending=False,
             ),
             use_container_width=True,
-            hide_index=True
+            hide_index=True,
+            column_order=[
+                "timestamp",
+                "consulta",
+                "latencia_ms",
+                "estado",
+                "modelo",
+                "cache_hit",
+                "similitud_cache",
+                "herramientas",
+                "trace_id",
+            ],
+            column_config={
+                "timestamp": st.column_config.DatetimeColumn(
+                    "Fecha y hora",
+                    format="DD/MM/YYYY HH:mm",
+                ),
+                "trace_id": "Trace ID",
+                "consulta": st.column_config.TextColumn(
+                    "Pregunta",
+                    width="large",
+                ),
+                "latencia_ms": st.column_config.NumberColumn(
+                    "Latencia",
+                    format="%.2f s",
+                ),
+                "estado": "Resultado",
+                "herramientas": "Herramientas",
+                "modelo": "Modelo",
+                "cache_hit": st.column_config.CheckboxColumn(
+                    "Desde caché",
+                ),
+                "similitud_cache": st.column_config.ProgressColumn(
+                    "Similitud caché",
+                    min_value=0,
+                    max_value=1,
+                    format="percent",
+                ),
+            },
         )
 
-
         st.divider()
-
 
         # =================================================
         # RESUMEN
@@ -977,13 +1223,11 @@ with tab_dashboard:
             "🔎 Resumen de rendimiento"
         )
 
-
         latencia_promedio_s = (
             metricas[
                 "latencia_promedio_ms"
             ] / 1000
         )
-
 
         latencia_maxima_s = (
             metricas[
@@ -991,44 +1235,37 @@ with tab_dashboard:
             ] / 1000
         )
 
-
         st.write(
             f"**Latencia promedio:** "
             f"{latencia_promedio_s:.2f} segundos."
         )
-
 
         st.write(
             f"**Mayor latencia observada:** "
             f"{latencia_maxima_s:.2f} segundos."
         )
 
-
         st.write(
             f"**Tasa de éxito:** "
             f"{metricas['tasa_exito']:.1f}%."
         )
-
 
         st.write(
             f"**Respuestas reutilizadas desde caché:** "
             f"{metricas['cache_hits']}."
         )
 
-
         st.write(
             f"**Llamadas al LLM evitadas:** "
             f"{metricas['llamadas_llm_evitadas']}."
         )
 
-
         if herramientas:
 
             herramienta_mas_usada = max(
                 herramientas,
-                key=herramientas.get
+                key=herramientas.get,
             )
-
 
             st.write(
                 "**Herramienta más utilizada:** "
