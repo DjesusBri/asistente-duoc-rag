@@ -1,3 +1,8 @@
+[server]
+address = "127.0.0.1"
+enableXsrfProtection = true
+enableCORS = true
+
 [theme]
 base = "light"
 primaryColor = "#0B3B6F"

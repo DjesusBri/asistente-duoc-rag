@@ -1,5 +1,4 @@
-import os
-import json
+import re
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -7,7 +6,15 @@ from dotenv import load_dotenv
 from langchain.tools import tool
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_groq import ChatGroq
+from functools import lru_cache
+from agente.modelos import invocar_rag
+from agente.recordatorios import cargar_recordatorios, guardar_recordatorios, LOCK
+from observabilidad.contexto import contexto
+from seguridad.validacion_entrada import validar_entrada
+from seguridad.sanitizacion import contiene_sensible
+from seguridad.proteccion_prompt import REGLAS_DEFENSIVAS
+from seguridad.proteccion_prompt import normalizar
+from agente.recuperacion import buscar_articulos
 
 
 
@@ -21,23 +28,15 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 VECTORSTORE_PATH = BASE_DIR / "vectorstore_duoc"
 
-MEMORIA_DIR = BASE_DIR / "data" / "memoria"
-MEMORIA_FILE = MEMORIA_DIR / "recordatorios.json"
-
 EMBEDDING_MODEL = (
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
-
-MODELO_LLM = os.getenv(
-    "LLM_MODEL",
-    "openai/gpt-oss-120b"
-)
-
 
 # =========================================================
 # MODELO DE EMBEDDINGS Y VECTORSTORE
 # =========================================================
 
+@lru_cache(maxsize=1)
 def cargar_vectorstore():
     """
     Carga el vectorstore FAISS creado durante la EP1.
@@ -56,118 +55,6 @@ def cargar_vectorstore():
     return vectorstore
 
 
-vectorstore = cargar_vectorstore()
-
-
-# =========================================================
-# LLM PARA GENERACIÓN RAG CONTROLADA
-# =========================================================
-
-llm_rag = ChatGroq(
-    model=MODELO_LLM,
-    temperature=0.0
-)
-
-
-# =========================================================
-# FUNCIONES DE MEMORIA PERSISTENTE
-# =========================================================
-
-def cargar_recordatorios():
-    """
-    Carga los recordatorios guardados en JSON.
-    Además elimina duplicados existentes y reordena los IDs.
-    """
-
-    MEMORIA_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    if not MEMORIA_FILE.exists():
-        return []
-
-    try:
-        with open(
-            MEMORIA_FILE,
-            "r",
-            encoding="utf-8"
-        ) as archivo:
-            recordatorios = json.load(archivo)
-
-    except (json.JSONDecodeError, OSError):
-        return []
-
-    # =====================================================
-    # ELIMINAR DUPLICADOS
-    # =====================================================
-
-    recordatorios_unicos = []
-    contenidos_vistos = set()
-
-    for item in recordatorios:
-
-        contenido = (
-            item.get("contenido", "")
-            .strip()
-        )
-
-        contenido_normalizado = (
-            contenido.lower()
-        )
-
-        if (
-            contenido
-            and contenido_normalizado
-            not in contenidos_vistos
-        ):
-
-            contenidos_vistos.add(
-                contenido_normalizado
-            )
-
-            recordatorios_unicos.append(
-                {
-                    "id": len(recordatorios_unicos) + 1,
-                    "contenido": contenido
-                }
-            )
-
-    # Si encontramos duplicados,
-    # sobrescribimos automáticamente el JSON limpio
-    if recordatorios_unicos != recordatorios:
-
-        guardar_recordatorios(
-            recordatorios_unicos
-        )
-
-    return recordatorios_unicos
-
-
-def guardar_recordatorios(recordatorios):
-    """
-    Guarda recordatorios en memoria persistente.
-    """
-
-    MEMORIA_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    with open(
-        MEMORIA_FILE,
-        "w",
-        encoding="utf-8"
-    ) as archivo:
-
-        json.dump(
-            recordatorios,
-            archivo,
-            ensure_ascii=False,
-            indent=4
-        )
-
-
 # =========================================================
 # TOOL 1 - CONSULTAR NORMATIVA
 # =========================================================
@@ -182,10 +69,13 @@ def consultar_normativa(pregunta: str) -> str:
     justificaciones o procedimientos académicos.
     """
 
-    documentos = vectorstore.similarity_search(
+    validar_entrada(pregunta)
+    documentos = cargar_vectorstore().similarity_search(
         pregunta,
         k=5
     )
+    # Priorizar artículos íntegros sobre fragmentos cortados que pierden condiciones.
+    documentos = buscar_articulos(pregunta) + documentos
 
     if not documentos:
         return (
@@ -193,7 +83,8 @@ def consultar_normativa(pregunta: str) -> str:
             "disponibles para responder esta consulta."
         )
 
-    contexto = []
+    contexto()["fuentes"].extend({"source": str(d.metadata.get("source", "")), "page": d.metadata.get("page"), "tool": "consultar_normativa"} for d in documentos)
+    fragmentos = []
 
     for documento in documentos:
         metadata = documento.metadata
@@ -219,14 +110,14 @@ def consultar_normativa(pregunta: str) -> str:
                 f" | Página {pagina + 1}"
             )
 
-        contexto.append(
+        fragmentos.append(
             f"FUENTE:\n"
             f"{descripcion_fuente}\n\n"
             f"CONTENIDO:\n"
             f"{documento.page_content}"
         )
 
-    contexto_final = "\n\n---\n\n".join(contexto)
+    contexto_final = "\n\n---\n\n".join(fragmentos)
 
     prompt = f"""
 Eres un asistente académico de Duoc UC.
@@ -268,9 +159,10 @@ CONTEXTO:
 {contexto_final}
 """
 
-    respuesta = llm_rag.invoke(prompt)
+    respuesta = invocar_rag(REGLAS_DEFENSIVAS + prompt)
 
-    return respuesta.content
+    fuentes = '\n'.join(dict.fromkeys(str(Path(d.metadata.get('source', '')).name) for d in documentos))
+    return respuesta.content + '\n\nDocumentos recuperados (no certifica exactitud):\n' + fuentes
 
 
 # =========================================================
@@ -284,11 +176,13 @@ def consultar_calendario(pregunta: str) -> str:
     Calendario Académico oficial de Duoc UC.
 
     Utiliza esta herramienta para inicio o término de clases,
-    períodos académicos, matrícula, exámenes y otros hitos
+    períodos académicos, matrícula, exámenes, plazos de retiro de asignaturas,
+    solicitudes de nota pendiente y otros hitos
     definidos en el Calendario Académico.
     """
 
-    archivos = list(
+    validar_entrada(pregunta)
+    archivos = sorted(
         (BASE_DIR / "data" / "pdf").glob("Calendario*.pdf")
     )
 
@@ -296,6 +190,7 @@ def consultar_calendario(pregunta: str) -> str:
         return "No se encontró el archivo del Calendario Académico."
 
     calendario_path = archivos[0]
+    contexto()["fuentes"].append({"source": calendario_path.name, "page": None, "tool": "consultar_calendario"})
 
     lector = PdfReader(
         str(calendario_path)
@@ -313,7 +208,7 @@ def consultar_calendario(pregunta: str) -> str:
             f"PÁGINA {numero}\n{texto}"
         )
 
-    contexto = "\n\n".join(
+    texto_calendario = "\n\n".join(
         paginas
     )
 
@@ -341,14 +236,12 @@ PREGUNTA:
 {pregunta}
 
 CALENDARIO:
-{contexto}
+{texto_calendario}
 """
 
-    respuesta = llm_rag.invoke(
-        prompt
-    )
+    respuesta = invocar_rag(REGLAS_DEFENSIVAS + prompt)
 
-    return respuesta.content
+    return respuesta.content + '\n\nDocumento consultado: ' + calendario_path.name
 
 
 # =========================================================
@@ -367,40 +260,46 @@ def guardar_recordatorio(
     recordar, guardar o registrar información académica.
     """
 
-    recordatorios = cargar_recordatorios()
+    validar_entrada(recordatorio)
+    if not re.search(r'\b(guarda\w*|recuerda\w*|registra\w*|anota\w*)\b', normalizar(contexto().get('pregunta', ''))):
+        raise ValueError('La solicitud actual no autoriza guardar recordatorios')
+    if contiene_sensible(recordatorio):
+        return "No guardo identificadores, contactos ni secretos en recordatorios."
+    with LOCK:
+        recordatorios = cargar_recordatorios()
 
-    texto_nuevo = recordatorio.strip().lower()
+        texto_nuevo = recordatorio.strip().lower()
 
-    for item in recordatorios:
-        texto_existente = (
-            item["contenido"]
-            .strip()
-            .lower()
-        )
-
-        if texto_existente == texto_nuevo:
-            return (
-                "Ese recordatorio ya estaba guardado: "
-                f"{recordatorio}"
+        for item in recordatorios:
+            texto_existente = (
+                item["contenido"]
+                .strip()
+                .lower()
             )
 
-    nuevo_recordatorio = {
-        "id": len(recordatorios) + 1,
-        "contenido": recordatorio.strip()
-    }
+            if texto_existente == texto_nuevo:
+                return (
+                    "Ese recordatorio ya estaba guardado: "
+                    f"{recordatorio}"
+                )
 
-    recordatorios.append(
-        nuevo_recordatorio
-    )
+        nuevo_recordatorio = {
+            "id": max((r["id"] for r in recordatorios), default=0) + 1,
+            "contenido": recordatorio.strip()
+        }
 
-    guardar_recordatorios(
-        recordatorios
-    )
+        recordatorios.append(
+            nuevo_recordatorio
+        )
 
-    return (
-        "Recordatorio guardado correctamente: "
-        f"{recordatorio.strip()}"
-    )
+        guardar_recordatorios(
+            recordatorios
+        )
+
+        return (
+            "Recordatorio guardado correctamente: "
+            f"{recordatorio.strip()}"
+        )
 
 
 # =========================================================
@@ -417,23 +316,24 @@ def consultar_recordatorios() -> str:
     por información que pidió guardar o recordar.
     """
 
-    recordatorios = cargar_recordatorios()
+    with LOCK:
+        recordatorios = cargar_recordatorios()
 
-    if not recordatorios:
-        return (
-            "No hay recordatorios académicos guardados."
-        )
+        if not recordatorios:
+            return (
+                "No hay recordatorios académicos guardados."
+            )
 
-    resultados = []
+        resultados = []
 
-    for recordatorio in recordatorios:
+        for recordatorio in recordatorios:
 
-        resultados.append(
-            f"{recordatorio['id']}. "
-            f"{recordatorio['contenido']}"
-        )
+            resultados.append(
+                f"{recordatorio['id']}. "
+                f"{recordatorio['contenido']}"
+            )
 
-    return "\n".join(resultados)
+        return "\n".join(resultados)
 
 @tool
 def eliminar_recordatorio(
@@ -447,40 +347,38 @@ def eliminar_recordatorio(
     eliminar, borrar o quitar un recordatorio específico.
     """
 
-    recordatorios = cargar_recordatorios()
+    if id_recordatorio < 1:
+        raise ValueError('El ID debe ser positivo')
+    if not re.search(r'\b(elimina\w*|borra\w*|quita\w*)\b', normalizar(contexto().get('pregunta', ''))):
+        raise ValueError('La solicitud actual no autoriza eliminar recordatorios')
+    with LOCK:
+        recordatorios = cargar_recordatorios()
 
-    recordatorio_encontrado = None
+        recordatorio_encontrado = None
 
-    for item in recordatorios:
-        if item["id"] == id_recordatorio:
-            recordatorio_encontrado = item
-            break
+        for item in recordatorios:
+            if item["id"] == id_recordatorio:
+                recordatorio_encontrado = item
+                break
 
-    if recordatorio_encontrado is None:
-        return (
-            f"No existe un recordatorio con ID "
-            f"{id_recordatorio}."
+        if recordatorio_encontrado is None:
+            return (
+                f"No existe un recordatorio con ID "
+                f"{id_recordatorio}."
+            )
+
+        recordatorios.remove(
+            recordatorio_encontrado
         )
 
-    recordatorios.remove(
-        recordatorio_encontrado
-    )
+        guardar_recordatorios(
+            recordatorios
+        )
 
-    # Reordenar IDs
-    for i, item in enumerate(
-        recordatorios,
-        start=1
-    ):
-        item["id"] = i
-
-    guardar_recordatorios(
-        recordatorios
-    )
-
-    return (
-        "Recordatorio eliminado correctamente: "
-        f"{recordatorio_encontrado['contenido']}"
-    )
+        return (
+            "Recordatorio eliminado correctamente: "
+            f"{recordatorio_encontrado['contenido']}"
+        )
 
 
 # =========================================================
@@ -488,60 +386,8 @@ def eliminar_recordatorio(
 # =========================================================
 
 if __name__ == "__main__":
-
-    print(
-        "\n=== PRUEBA CONSULTAR NORMATIVA ===\n"
-    )
-
-    resultado_normativa = (
-        consultar_normativa.invoke(
-            {
-                "pregunta":
-                "¿Cómo puedo justificar una "
-                "inasistencia a una evaluación?"
-            }
-        )
-    )
-
-    print(resultado_normativa)
-
-    print(
-        "\n\n=== PRUEBA CONSULTAR CALENDARIO ===\n"
-    )
-
-    resultado_calendario = (
-        consultar_calendario.invoke(
-            {
-                "pregunta":
-                "¿Cuándo terminan las clases?"
-            }
-        )
-    )
-
-    print(resultado_calendario)
-
-    print(
-        "\n\n=== PRUEBA GUARDAR RECORDATORIO ===\n"
-    )
-
-    resultado_guardar = (
-        guardar_recordatorio.invoke(
-            {
-                "recordatorio":
-                "Tengo evaluación de Ingeniería "
-                "de Soluciones con IA el viernes."
-            }
-        )
-    )
-
-    print(resultado_guardar)
-
-    print(
-        "\n\n=== PRUEBA CONSULTAR RECORDATORIOS ===\n"
-    )
-
-    resultado_recordatorios = (
-        consultar_recordatorios.invoke({})
-    )
-
-    print(resultado_recordatorios)
+    from servicio import ejecutar_consulta
+    from observabilidad.trazabilidad import crear_session_id
+    sesion = crear_session_id()
+    pregunta = input("Consulta de prueba: ")
+    print(ejecutar_consulta(pregunta, sesion, disable_cache=True)["respuesta"])

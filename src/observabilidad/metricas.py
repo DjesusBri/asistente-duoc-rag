@@ -3,6 +3,8 @@ from collections import Counter
 from pathlib import Path
 
 import pandas as pd
+from seguridad.sanitizacion import sanitizar
+import os
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -59,12 +61,15 @@ def cargar_logs():
         registros
     )
 
+    if 'consulta' in df:
+        df['consulta'] = df['consulta'].map(sanitizar) if os.getenv('LOG_QUERIES', 'false').lower() == 'true' else '[CONSULTA_OMITIDA]'
+
 
     if "timestamp" in df.columns:
 
         df["timestamp"] = pd.to_datetime(
             df["timestamp"],
-            errors="coerce"
+            errors="coerce", utc=True, format='mixed'
         )
 
 
@@ -210,10 +215,7 @@ def calcular_metricas():
         )
 
 
-    cache_misses = (
-        total
-        - cache_hits
-    )
+    cache_misses = int((df['cache_status'] == 'miss').sum()) if 'cache_status' in df else total - cache_hits
 
 
     tasa_cache = (

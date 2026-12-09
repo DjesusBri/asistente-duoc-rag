@@ -1,0 +1,425 @@
+[
+  {
+    "pregunta": "¿Cómo puedo justificar una inasistencia a una evaluación?",
+    "trace_id": "trace-7aa65294-160c-4474-9de5-c60a0a02150a",
+    "session_id": "validacion-memoria-d8bdeacae269437091f774ea16fab842",
+    "inicio_total": "2026-12-09T13:06:34.790584+00:00",
+    "memory_mb_before": 37.94,
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "cache_hit": false,
+    "similitud_cache": null,
+    "cache_scope": "session",
+    "estado": "success",
+    "calidad": "no evaluable",
+    "tipos_error": [],
+    "error": null,
+    "tiempo_cache_ms": 0.0,
+    "tiempo_agente_ms": 23264.11529997131,
+    "cache_guardada": false,
+    "cache_status": "disabled",
+    "respuesta": "**Procedimiento para justificar una inasistencia a una evaluación**\n\n1. **Plazo** – La justificación debe presentarse a través de los canales establecidos por Duoc UC dentro de los **tres (3) días hábiles** posteriores al término del período justificado【PDF NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf p.12, Art. 33】.  \n\n2. **Formato de la justificación** – Se debe indicar **el período específico de tiempo** de la inasistencia y aportar el documento que respalde la causa, entre los siguientes (según el Art. 34):  \n   - Certificado médico por problema de salud.  \n   - Certificado laboral emitido por Recursos Humanos del empleador (causas laborales extraordinarias).  \n   - Documentación que acredite la participación en una selección deportiva de Duoc UC o selección nacional.  \n   - Justificación de actividades institucionales extracurriculares.  \n   - Otras causales establecidas por la Vicerrectoría Académica (resolución respectiva).  \n   - Certificado o comprobante médico por controles relacionados con embarazo o enfermedad de la persona bajo cuidado del estudiante, cuando exista acreditación vigente según la Ley N°21.790.  \n\n3. **Revisión** – Los casos que no estén contemplados expresamente son evaluados por la **Dirección de Carrera**; los casos excepcionales pueden ser revisados por la Dirección de Carrera respectiva【PDF NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf p.12, Art. 34】.  \n\n4. **Resultado de la justificación**  \n   - Si la petición es aceptada, el estudiante podrá cumplir posteriormente con todas las obligaciones evaluativas (pruebas, controles, exámenes) correspondientes al período justificado.  \n   - Si no se justifica dentro del plazo, la calificación será **nota 1,0**【PDF NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf p.12, Art. 33】.  \n\n5. **Derechos especiales** – Los estudiantes con acreditación vigente bajo la Ley N°21.790 tienen derecho a justificar inasistencias por controles médicos relacionados con embarazo, postparto o enfermedad de la persona a su cargo; la Dirección de Carrera debe garantizar mecanismos de recuperación o reprogramación de las evaluaciones pendientes【PDF NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf p.12】.  \n\n---\n\n**Fuentes utilizadas**\n\n- PDF: *NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf*, Artículo 33 y Artículo 34, página 12.  \n- Web: https://centroayuda.duoc.cl/hc/es-419/articles/30503808459149--Qu%C3%A9-razones-son-v%C3%A1lidas-para-justificar-inasistencias-a-evaluaciones.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\n30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia\n30503808459149--Qu%C3%A9-razones-son-v%C3%A1lidas-para-justificar-inasistencias-a-evaluaciones",
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "herramientas_faltantes": [],
+    "herramientas_sin_fuentes": [],
+    "herramientas_faltantes_iniciales": [],
+    "incidencias_resueltas": [],
+    "reintentos_herramientas": 0,
+    "validacion_institucional": "verificada",
+    "llm_calls": [
+      {
+        "duracion_ms": 1065.86,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 1225,
+        "output_tokens": 249,
+        "total_tokens": 1474
+      },
+      {
+        "duracion_ms": 3103.5,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2353,
+        "output_tokens": 832,
+        "total_tokens": 3185
+      },
+      {
+        "duracion_ms": 2043.85,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2000,
+        "output_tokens": 710,
+        "total_tokens": 2710
+      }
+    ],
+    "tool_calls": [
+      {
+        "tool": "consultar_normativa",
+        "duracion_ms": 19532.1,
+        "error": null
+      }
+    ],
+    "tool_timings": {
+      "consultar_normativa": 19532.1
+    },
+    "tiempo_llm_ms": 6213.21,
+    "tiempo_tools_ms": 19532.1,
+    "llm_call_count": 3,
+    "input_tokens": 5578,
+    "input_tokens_observados": 5578,
+    "output_tokens": 1791,
+    "output_tokens_observados": 1791,
+    "total_tokens": 7369,
+    "total_tokens_observados": 7369,
+    "prompt_tokens": 5578,
+    "completion_tokens": 1791,
+    "modelo": "openai/gpt-oss-120b",
+    "modelo_principal": "openai/gpt-oss-120b",
+    "fallback_activado": false,
+    "fallback_motivo": [],
+    "reintentos": 0,
+    "fuentes": [
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 21,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 3,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "https://centroayuda.duoc.cl/hc/es-419/articles/30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia",
+        "page": null,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 8,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "https://centroayuda.duoc.cl/hc/es-419/articles/30503808459149--Qu%C3%A9-razones-son-v%C3%A1lidas-para-justificar-inasistencias-a-evaluaciones",
+        "page": null,
+        "tool": "consultar_normativa"
+      }
+    ],
+    "tiempo_reintentos_ms": 0,
+    "memory_mb_after": 1267.12,
+    "fin_total": "2026-12-09T13:06:59.098330+00:00",
+    "latencia_ms": 24307.78,
+    "latencia_total_ms": 24307.78,
+    "estado_tecnico": "success"
+  },
+  {
+    "pregunta": "¿Hasta cuándo tengo clases en el segundo semestre de 2026?",
+    "trace_id": "trace-a5b5f905-eff4-46aa-89b9-0676e03fc045",
+    "session_id": "validacion-memoria-d8bdeacae269437091f774ea16fab842",
+    "inicio_total": "2026-12-09T13:08:29.103186+00:00",
+    "memory_mb_before": 1267.07,
+    "herramientas": [
+      "consultar_calendario"
+    ],
+    "cache_hit": false,
+    "similitud_cache": null,
+    "cache_scope": "session",
+    "estado": "success",
+    "calidad": "no evaluable",
+    "tipos_error": [],
+    "error": null,
+    "tiempo_cache_ms": 0.0,
+    "tiempo_agente_ms": 2911.6835999884643,
+    "cache_guardada": false,
+    "cache_status": "disabled",
+    "respuesta": "El término de las clases del segundo semestre 2026 en Duoc UC es el **22 de diciembre de 2026**.  \n\nFuente: Calendario Académico 2026.\n\nDocumento consultado: Calendario-Académico-Base-2026_v7.pdf",
+    "herramientas_esperadas": [
+      "consultar_calendario"
+    ],
+    "herramientas_faltantes": [],
+    "herramientas_sin_fuentes": [],
+    "herramientas_faltantes_iniciales": [],
+    "incidencias_resueltas": [],
+    "reintentos_herramientas": 0,
+    "validacion_institucional": "verificada",
+    "llm_calls": [
+      {
+        "duracion_ms": 854.51,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2674,
+        "output_tokens": 104,
+        "total_tokens": 2778
+      },
+      {
+        "duracion_ms": 78.64,
+        "modelo": null,
+        "error": "RateLimitError",
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      {
+        "duracion_ms": 771.9,
+        "modelo": "openai/gpt-oss-20b",
+        "error": null,
+        "input_tokens": 5528,
+        "output_tokens": 144,
+        "total_tokens": 5672
+      },
+      {
+        "duracion_ms": 622.41,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2776,
+        "output_tokens": 39,
+        "total_tokens": 2815
+      }
+    ],
+    "tool_calls": [
+      {
+        "tool": "consultar_calendario",
+        "duracion_ms": 1428.88,
+        "error": null
+      }
+    ],
+    "tool_timings": {
+      "consultar_calendario": 1428.88
+    },
+    "tiempo_llm_ms": 2327.46,
+    "tiempo_tools_ms": 1428.88,
+    "llm_call_count": 4,
+    "input_tokens": null,
+    "input_tokens_observados": 10978,
+    "output_tokens": null,
+    "output_tokens_observados": 287,
+    "total_tokens": null,
+    "total_tokens_observados": 11265,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "modelo": "openai/gpt-oss-120b",
+    "modelo_principal": "openai/gpt-oss-120b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "reintentos": 1,
+    "fuentes": [
+      {
+        "source": "Calendario-Académico-Base-2026_v7.pdf",
+        "page": null,
+        "tool": "consultar_calendario"
+      }
+    ],
+    "tiempo_reintentos_ms": 1177.5711000082083,
+    "memory_mb_after": 1272.48,
+    "fin_total": "2026-12-09T13:08:32.016139+00:00",
+    "latencia_ms": 2913.02,
+    "latencia_total_ms": 2913.02,
+    "estado_tecnico": "success"
+  },
+  {
+    "pregunta": "Falté a una evaluación y quiero saber cómo justificarla. Además, quiero saber hasta cuándo tengo clases este semestre.",
+    "trace_id": "trace-fbcdee85-a2ae-4a8c-89f4-7d9c9fad2181",
+    "session_id": "validacion-memoria-d8bdeacae269437091f774ea16fab842",
+    "inicio_total": "2026-12-09T13:10:02.019620+00:00",
+    "memory_mb_before": 1272.44,
+    "herramientas": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ],
+    "cache_hit": false,
+    "similitud_cache": null,
+    "cache_scope": "session",
+    "estado": "error",
+    "calidad": "incorrecta",
+    "tipos_error": [
+      "technical_error",
+      "fallback_error",
+      "missing_tool"
+    ],
+    "error": "RateLimitError",
+    "tiempo_cache_ms": 0.0,
+    "tiempo_agente_ms": 5327.512299991213,
+    "cache_guardada": false,
+    "cache_status": "disabled",
+    "respuesta": "No puedo validar la respuesta institucional: faltan herramientas ejecutadas o fuentes de esta interacción.",
+    "herramientas_esperadas": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ],
+    "herramientas_faltantes": [
+      "consultar_calendario"
+    ],
+    "herramientas_sin_fuentes": [],
+    "herramientas_faltantes_iniciales": [],
+    "incidencias_resueltas": [],
+    "reintentos_herramientas": 0,
+    "validacion_institucional": "bloqueada",
+    "llm_calls": [
+      {
+        "duracion_ms": 1920.42,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2845,
+        "output_tokens": 340,
+        "total_tokens": 3185
+      },
+      {
+        "duracion_ms": 2145.8,
+        "modelo": "openai/gpt-oss-120b",
+        "error": null,
+        "input_tokens": 2353,
+        "output_tokens": 782,
+        "total_tokens": 3135
+      },
+      {
+        "duracion_ms": 99.09,
+        "modelo": null,
+        "error": "RateLimitError",
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      {
+        "duracion_ms": 785.11,
+        "modelo": "openai/gpt-oss-20b",
+        "error": null,
+        "input_tokens": 3642,
+        "output_tokens": 30,
+        "total_tokens": 3672
+      },
+      {
+        "duracion_ms": 88.86,
+        "modelo": null,
+        "error": "RateLimitError",
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      {
+        "duracion_ms": 87.55,
+        "modelo": null,
+        "error": "RateLimitError",
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      }
+    ],
+    "tool_calls": [
+      {
+        "tool": "consultar_normativa",
+        "duracion_ms": 2173.13,
+        "error": null
+      },
+      {
+        "tool": "consultar_calendario",
+        "duracion_ms": 342.9,
+        "error": "RateLimitError"
+      }
+    ],
+    "tool_timings": {
+      "consultar_normativa": 2173.13,
+      "consultar_calendario": 342.9
+    },
+    "tiempo_llm_ms": 5126.83,
+    "tiempo_tools_ms": 2516.03,
+    "llm_call_count": 6,
+    "input_tokens": null,
+    "input_tokens_observados": 8840,
+    "output_tokens": null,
+    "output_tokens_observados": 1152,
+    "total_tokens": null,
+    "total_tokens_observados": 9992,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "modelo": "openai/gpt-oss-20b",
+    "modelo_principal": "openai/gpt-oss-120b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "reintentos": 2,
+    "fuentes": [
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 21,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 3,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "https://centroayuda.duoc.cl/hc/es-419/articles/30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia",
+        "page": null,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 11,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+        "page": 8,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "https://centroayuda.duoc.cl/hc/es-419/articles/30503808459149--Qu%C3%A9-razones-son-v%C3%A1lidas-para-justificar-inasistencias-a-evaluaciones",
+        "page": null,
+        "tool": "consultar_normativa"
+      },
+      {
+        "source": "Calendario-Académico-Base-2026_v7.pdf",
+        "page": null,
+        "tool": "consultar_calendario"
+      }
+    ],
+    "tiempo_reintentos_ms": 873.1350000016391,
+    "memory_mb_after": 1280.28,
+    "fin_total": "2026-12-09T13:10:07.347747+00:00",
+    "latencia_ms": 5328.19,
+    "latencia_total_ms": 5328.19,
+    "estado_tecnico": "error"
+  }
+]

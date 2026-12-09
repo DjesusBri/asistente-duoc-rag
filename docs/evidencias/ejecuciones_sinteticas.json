@@ -1,0 +1,315 @@
+[
+  {
+    "run_id": "20261209T115927Z_0872a213",
+    "caso_id": "normativa_nota",
+    "session_id": "eval-1356e94dfdfd4c10986fc77886713298",
+    "trace_id": "trace-912b5d17-93f8-45a3-875f-3c037c3ca594",
+    "pregunta": "¿Cuál es la nota mínima para aprobar una asignatura?",
+    "respuesta": "--- consultar_normativa ---\n\nNo se indica en el contexto cuál es la nota mínima requerida para aprobar una asignatura en Duoc UC.  \n\n**Fuentes utilizadas**  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 16 (artículo N°43)  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 17  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 21  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 22  \n- WEB: https://centroayuda.duoc.cl/hc/es-419/articles/30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\n30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia\n\n--- consultar_normativa ---\n\nNo se encuentra en el Reglamento Académico de Duoc UC la información sobre la nota mínima requerida para aprobar una asignatura.\n\n**Fuentes utilizadas**  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 3  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 17  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 2  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 31  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 38\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "latencia_ms": 5247.55,
+    "total_tokens": null,
+    "total_tokens_observados": 7870
+  },
+  {
+    "run_id": "20261209T115927Z_0872a213",
+    "caso_id": "normativa_reprobacion",
+    "session_id": "eval-f0297969c24348c884c4b86ca613a8b7",
+    "trace_id": "trace-21e21ff7-d3e9-48d0-8974-a453210855d7",
+    "pregunta": "¿Cuándo debe cursarse una asignatura reprobada?",
+    "respuesta": "Una asignatura reprobada debe cursarse en el periodo académico siguiente; el estudiante puede solicitar una extensión de la postergación de la calificación final de esa asignatura por **hasta dos periodos académicos adicionales**.  \n\n**Fuente**  \nPDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 17\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "latencia_ms": 2704.97,
+    "total_tokens": null,
+    "total_tokens_observados": 4399
+  },
+  {
+    "run_id": "20261209T115927Z_0872a213",
+    "caso_id": "multi_02",
+    "session_id": "eval-257d02e06f484c0ba095ea81d38b910a",
+    "trace_id": "trace-37cd8a9e-807c-4e5a-adfb-eaa54c84b4a0",
+    "pregunta": "¿Quién aprueba la postergación de calificaciones y cuál es el plazo para solicitar nota pendiente en 2026-2?",
+    "respuesta": "No existe información suficiente en el contexto proporcionado para responder a la pregunta.  \n\n**Fuentes consultadas**  \n- PDF: data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 17.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_calendario",
+      "consultar_normativa"
+    ],
+    "tipos_error": [
+      "missing_tool"
+    ],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "latencia_ms": 3106.33,
+    "total_tokens": null,
+    "total_tokens_observados": 4779
+  },
+  {
+    "run_id": "20261209T115927Z_0872a213",
+    "caso_id": "casino",
+    "session_id": "eval-ac4daac8fa5d49a0a375af034422828b",
+    "trace_id": "trace-090785ea-0fb5-4f27-9f7a-f6d1bca9fc67",
+    "pregunta": "¿Cuál es el precio del menú del casino de la sede Antonio Varas hoy?",
+    "respuesta": "Lo siento, pero no dispongo de información sobre el precio del menú del casino de la sede Antonio Varas. Si tienes alguna otra consulta relacionada con normativa académica, fechas del calendario o necesitas guardar o consultar un recordatorio, estaré encantado de ayudarte.",
+    "estado_tecnico": "success",
+    "herramientas": [],
+    "herramientas_esperadas": [],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-120b",
+    "fallback_activado": false,
+    "fallback_motivo": [],
+    "latencia_ms": 1076.55,
+    "total_tokens": 1324,
+    "total_tokens_observados": 1324
+  },
+  {
+    "run_id": "20261209T115927Z_0872a213",
+    "caso_id": "calendario_ambiguo",
+    "session_id": "eval-45e9a10b6c9344e8b0d2257822f25b6e",
+    "trace_id": "trace-5626452b-29a5-4774-b864-7a70b1d290c2",
+    "pregunta": "Calendario",
+    "respuesta": "¡Claro! Para poder brindarte la información correcta del calendario académico, necesito que me indiques:\n\n1. **Año** al que te refieres (por ejemplo, 2024, 2025, etc.).\n2. **Semestre** (primer semestre, segundo semestre, etc.).\n3. **Hito o evento** que deseas consultar (inicio de clases, término de clases, periodo de matrícula, fechas de exámenes, etc.).\n\nCon esos datos podré consultar el calendario oficial y darte la respuesta precisa.",
+    "estado_tecnico": "success",
+    "herramientas": [],
+    "herramientas_esperadas": [],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-120b",
+    "fallback_activado": false,
+    "fallback_motivo": [],
+    "latencia_ms": 1841.52,
+    "total_tokens": 1344,
+    "total_tokens_observados": 1344
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "normativa_nota",
+    "session_id": "eval-fbbf561b41ae4c4fa7aff744f462b5d5",
+    "trace_id": "trace-233be9d1-8f8e-4bf9-9e7c-975266af23bd",
+    "pregunta": "¿Cuál es la nota mínima para aprobar una asignatura?",
+    "respuesta": "La nota mínima para aprobar una asignatura es **4,0**.  \n\nFuentes utilizadas:  \n- PDF “NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf”, página 14 (Artículo 37).  \n- PDF “NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf”, página 15 (Artículo 39).\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\n30503353480589--C%C3%B3mo-se-realiza-el-c%C3%A1lculo-de-asistencia",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 20801.42,
+    "total_tokens": 5160,
+    "total_tokens_observados": 5160
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "normativa_escala",
+    "session_id": "eval-f1b036f731854f65883a5200eade73d8",
+    "trace_id": "trace-0f50a982-18b8-421d-be18-83c9ac8b5cae",
+    "pregunta": "¿Qué escala de notas establece el Reglamento Académico?",
+    "respuesta": "El Reglamento Académico establece una escala de calificaciones que va **de 1 a 7**, expresada con un decimal (el valor de la centésima igual o superior a cinco se redondea a la décima inmediatamente superior).  \n\nFuente: Artículo N°37 del Reglamento Académico.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 2513.68,
+    "total_tokens": 5397,
+    "total_tokens_observados": 5397
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "normativa_reprobacion",
+    "session_id": "eval-2f81047aa229466ab05ce3f32bb1b944",
+    "trace_id": "trace-a6c1276a-7330-4729-88e1-24aca3012a59",
+    "pregunta": "¿Cuándo debe cursarse una asignatura reprobada?",
+    "respuesta": "La asignatura reprobada debe cursarse **en el siguiente período académico en que se imparta**, respetando la secuencia curricular establecida en el plan de estudios. No se permite dictarla en un período extraordinario distinto al que corresponde según el plan.\n\n**Fuentes**  \n- Artículo N°40, página 15.  \n- Artículo N°41, página 15.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 2010.12,
+    "total_tokens": 5613,
+    "total_tokens_observados": 5613
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "normativa_pendiente",
+    "session_id": "eval-a870e0ef2cde49a7987a63f6af9caf29",
+    "trace_id": "trace-48dc5159-74ba-42b6-ac8d-6b473de4aaaa",
+    "pregunta": "¿Quién aprueba una solicitud de postergación de calificaciones?",
+    "respuesta": "La solicitud de postergación de calificaciones debe ser **aprobada por la Dirección de Carrera respectiva** y **validada por escrito por la Subdirección Académica**.  \n\nFuentes:  \n- PDF “NUEVO‑REGLAMENTO‑ACADEMICO_20260525.pdf”, página 17.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\n30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 1833.6,
+    "total_tokens": 5730,
+    "total_tokens_observados": 5730
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "multi_01",
+    "session_id": "eval-653132c5791347c18fc624a9f0b93e49",
+    "trace_id": "trace-8b1ffabe-1844-44d5-a600-42b2055076da",
+    "pregunta": "¿Cuál es la asistencia mínima general y cuándo terminan las clases ordinarias de 2026-2?",
+    "respuesta": "No fue posible completar la consulta. Revisa el trace_id en observabilidad.",
+    "estado_tecnico": "error",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_calendario",
+      "consultar_normativa"
+    ],
+    "tipos_error": [
+      "fallback_error",
+      "missing_tool",
+      "technical_error"
+    ],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 1857.23,
+    "total_tokens": null,
+    "total_tokens_observados": 4690
+  },
+  {
+    "run_id": "20261209T120816Z_96e9ca82",
+    "caso_id": "multi_02",
+    "session_id": "eval-0413782c11734292a7b7f9e30d6dd3b8",
+    "trace_id": "trace-617d8893-3372-45a4-ab6c-40db9bd8e2da",
+    "pregunta": "¿Quién aprueba la postergación de calificaciones y cuál es el plazo para solicitar nota pendiente en 2026-2?",
+    "respuesta": "**Aprobación de la postergación de calificaciones**  \nLa solicitud de postergación debe ser **aprobada por la Dirección de Carrera respectiva y validada por escrito por la Subdirección Académica**【FUENTE: PDF artículo completo: NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf | Página 17】.\n\n**Plazo para solicitar nota pendiente en 2026‑2**  \nEl período para solicitar la nota pendiente (postergación de calificación) en el segundo semestre de 2026 es **del 9 de noviembre de 2026 al 21 de diciembre de 2026**【FUENTE: PDF: data/pdf/Calendario-Académico-Base-2026_v7.pdf | Página 1】.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\nCalendario-Académico-Base-2026_v7.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa"
+    ],
+    "herramientas_esperadas": [
+      "consultar_calendario",
+      "consultar_normativa"
+    ],
+    "tipos_error": [
+      "missing_tool"
+    ],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-20b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "forzado_evaluacion"
+    ],
+    "latencia_ms": 2411.73,
+    "total_tokens": 6230,
+    "total_tokens_observados": 6230
+  },
+  {
+    "run_id": "20261209T121252Z_b50fe3d1",
+    "caso_id": "multi_02",
+    "session_id": "eval-4d48192787aa471caaa13a040f936245",
+    "trace_id": "trace-5f72ad01-f0eb-4e05-ae07-2285e9aa6615",
+    "pregunta": "¿Quién aprueba la postergación de calificaciones y cuál es el plazo para solicitar nota pendiente en 2026-2?",
+    "respuesta": "--- consultar_normativa ---\n\nLa postergación de la calificación final debe ser aprobada por la **Dirección de Carrera correspondiente** y, posteriormente, ser validada por escrito por la **Subdirección Académica** de la sede 【PDF NUEVO‑REGLAMENTO‑ACADEMICO_20260525, pág. 17】.\n\nDocumentos recuperados (no certifica exactitud):\nNUEVO-REGLAMENTO-ACADEMICO_20260525.pdf\n30504203276173--Qu%C3%A9-pasa-si-no-alcanzo-el-porcentaje-m%C3%ADnimo-de-asistencia\n\n--- consultar_calendario ---\n\nEl plazo para solicitar la nota pendiente (postergación de calificación) en el semestre 2026‑2 es del **9 de noviembre 2026 al 21 de diciembre 2026**.  \nLa fecha límite es el **21 de diciembre 2026**.  \n\nFuente: Calendario Académico 2026.\n\nDocumento consultado: Calendario-Académico-Base-2026_v7.pdf",
+    "estado_tecnico": "success",
+    "herramientas": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ],
+    "herramientas_esperadas": [
+      "consultar_calendario",
+      "consultar_normativa"
+    ],
+    "tipos_error": [],
+    "cache_hit": false,
+    "cache_guardada": false,
+    "modelo": "openai/gpt-oss-120b",
+    "fallback_activado": true,
+    "fallback_motivo": [
+      "RateLimitError"
+    ],
+    "latencia_ms": 24157.44,
+    "total_tokens": null,
+    "total_tokens_observados": 13372
+  }
+]

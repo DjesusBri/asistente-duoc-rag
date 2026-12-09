@@ -14,3 +14,10 @@ data/memoria/recordatorios.json
 
 data/logs/
 data/cache/
+
+data/memoria/sesiones/
+data/evaluacion/corridas/
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.qa/

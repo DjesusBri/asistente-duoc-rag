@@ -1,323 +1,102 @@
+"""Caché conservadora por sesión y solo para consultas públicas autocontenidas."""
+import hashlib
 import json
+import os
+import re
+import time
 from pathlib import Path
-
+from threading import RLock
 import numpy as np
-from langchain_huggingface import HuggingFaceEmbeddings
-
-
-# =========================================================
-# CONFIGURACIÓN
-# =========================================================
+from seguridad.sanitizacion import contiene_sensible
+from seguridad.proteccion_prompt import normalizar, detectar_inyeccion
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-
-CACHE_DIR = BASE_DIR / "data" / "cache"
-CACHE_FILE = CACHE_DIR / "cache_semantica.json"
-
-CACHE_DIR.mkdir(
-    parents=True,
-    exist_ok=True
-)
-
-MODELO_EMBEDDINGS = (
-    "sentence-transformers/"
-    "paraphrase-multilingual-MiniLM-L12-v2"
-)
-
-# 94% de similitud mínima
-UMBRAL_SIMILITUD = 0.94
+CACHE_FILE = BASE_DIR / 'data' / 'cache' / 'cache_segura_v2.json'
+UMBRAL_SIMILITUD = 0.98
+LOCK = RLock()
+PERMITIDAS = {'consultar_normativa', 'consultar_calendario'}
 
 
-# =========================================================
-# EMBEDDINGS
-# =========================================================
-
-embeddings = HuggingFaceEmbeddings(
-    model_name=MODELO_EMBEDDINGS
-)
+def desactivada():
+    return os.getenv('EVALUATION_DISABLE_CACHE', 'false').lower() == 'true'
 
 
-# =========================================================
-# CARGAR CACHE
-# =========================================================
+def es_consulta_cacheable(pregunta):
+    texto = normalizar(pregunta)
+    return (not contiene_sensible(pregunta) and not detectar_inyeccion(pregunta)
+            and not re.search(r'\b(mi|mis|me|yo|soy|llamo|recuerda|recordatorio\w*|guarda\w*|elimina\w*|borra\w*|anterior|eso|ahora|actual|este|esta|clave|token|rut|telefono|correo)\b', texto)
+            and bool(re.search(r'\b(reglamento|asistencia|calendario|clases|academico|academica|evaluaciones)\b', texto))
+            and len(texto.split()) >= 5)
+
+
+def version_fuentes():
+    digest = hashlib.sha256()
+    for ruta in sorted((BASE_DIR / 'data' / 'pdf').glob('*.pdf')) + sorted((BASE_DIR / 'vectorstore_duoc').glob('*')):
+        if ruta.is_file():
+            stat = ruta.stat()
+            digest.update(f'{ruta.name}:{stat.st_size}:{stat.st_mtime_ns}'.encode())
+    return digest.hexdigest()
+
 
 def cargar_cache():
-
-    if not CACHE_FILE.exists():
+    try:
+        datos = json.loads(CACHE_FILE.read_text(encoding='utf-8'))
+        return datos if isinstance(datos, list) else []
+    except (OSError, ValueError):
         return []
 
-    try:
 
-        with open(
-            CACHE_FILE,
-            "r",
-            encoding="utf-8"
-        ) as archivo:
-
-            datos = json.load(
-                archivo
-            )
-
-            if isinstance(
-                datos,
-                list
-            ):
-                return datos
-
-    except (
-        json.JSONDecodeError,
-        OSError
-    ):
-        pass
-
-    return []
-
-
-# =========================================================
-# GUARDAR CACHE
-# =========================================================
-
-def guardar_cache(datos):
-
-    with open(
-        CACHE_FILE,
-        "w",
-        encoding="utf-8"
-    ) as archivo:
-
-        json.dump(
-            datos,
-            archivo,
-            ensure_ascii=False,
-            indent=2
-        )
-
-
-# =========================================================
-# SIMILITUD COSENO
-# =========================================================
-
-def similitud_coseno(
-    vector_a,
-    vector_b
-):
-
-    a = np.array(
-        vector_a,
-        dtype=float
-    )
-
-    b = np.array(
-        vector_b,
-        dtype=float
-    )
-
-    denominador = (
-        np.linalg.norm(a)
-        * np.linalg.norm(b)
-    )
-
-    if denominador == 0:
+def similitud_coseno(a, b):
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if a.shape != b.shape or not a.size:
         return 0.0
-
-    return float(
-        np.dot(a, b)
-        / denominador
-    )
+    denominador = np.linalg.norm(a) * np.linalg.norm(b)
+    return float(np.dot(a, b) / denominador) if denominador else 0.0
 
 
-# =========================================================
-# DEFINIR CONSULTAS CACHEABLES
-# =========================================================
-
-def es_consulta_cacheable(
-    pregunta: str
-):
-
-    texto = pregunta.lower()
-
-    palabras_no_cacheables = [
-        "recuerda",
-        "recordatorio",
-        "recordatorios",
-        "guarda",
-        "guardar",
-        "elimina",
-        "eliminar",
-        "borra",
-        "borrar",
-        "olvida",
-        "mi examen",
-        "mi prueba",
-        "mis recordatorios",
-    ]
-
-    for palabra in palabras_no_cacheables:
-
-        if palabra in texto:
-            return False
-
-    return True
+def embedding(pregunta):
+    from agente.tools import cargar_vectorstore
+    return cargar_vectorstore().embedding_function.embed_query(pregunta)
 
 
-# =========================================================
-# BUSCAR EN CACHE
-# =========================================================
-
-def buscar_en_cache(
-    pregunta: str
-):
-
-    if not es_consulta_cacheable(
-        pregunta
-    ):
-        return (
-            None,
-            0.0,
-            None
-        )
-
-    datos = cargar_cache()
-
-    if not datos:
-        return (
-            None,
-            0.0,
-            None
-        )
-
-    embedding_pregunta = (
-        embeddings.embed_query(
-            pregunta
-        )
-    )
-
-    mejor_similitud = 0.0
-    mejor_registro = None
-
-    for registro in datos:
-
-        embedding_guardado = (
-            registro.get(
-                "embedding"
-            )
-        )
-
-        if not embedding_guardado:
-            continue
-
-        similitud = similitud_coseno(
-            embedding_pregunta,
-            embedding_guardado
-        )
-
-        if similitud > mejor_similitud:
-
-            mejor_similitud = similitud
-            mejor_registro = registro
+def buscar_en_cache(pregunta, session_id=None):
+    if desactivada() or not session_id or not es_consulta_cacheable(pregunta):
+        return None, 0.0, None
+    version = version_fuentes()
+    registros = [r for r in cargar_cache() if r.get('session_id') == session_id
+                 and r.get('version_fuentes') == version
+                 and r.get('expires_at', 0) > time.time() and r.get('policy_version') == 2]
+    if not registros:
+        return None, 0.0, None
+    vector = embedding(pregunta)
+    for r in registros:
+        similitud = similitud_coseno(vector, r['embedding'])
+        # La similitud no prueba equivalencia: no intercambiar años, negaciones o hitos.
+        if normalizar(pregunta).strip() == normalizar(r['pregunta']).strip() and similitud >= UMBRAL_SIMILITUD:
+            return r['respuesta'], similitud, r['pregunta']
+    return None, 0.0, None
 
 
-    if (
-        mejor_registro
-        and mejor_similitud
-        >= UMBRAL_SIMILITUD
-    ):
-
-        return (
-            mejor_registro[
-                "respuesta"
-            ],
-            mejor_similitud,
-            mejor_registro[
-                "pregunta"
-            ]
-        )
-
-    return (
-        None,
-        mejor_similitud,
-        None
-    )
-
-
-# =========================================================
-# GUARDAR RESPUESTA EN CACHE
-# =========================================================
-
-def guardar_en_cache(
-    pregunta: str,
-    respuesta: str,
-    herramientas=None
-):
-
-    if not es_consulta_cacheable(
-        pregunta
-    ):
+def guardar_en_cache(pregunta, respuesta, herramientas=None, *, session_id=None, fuentes=None, sin_historial=False):
+    if (desactivada() or not session_id or not sin_historial or not es_consulta_cacheable(pregunta)
+            or contiene_sensible(respuesta) or not fuentes or not herramientas
+            or not set(herramientas).issubset(PERMITIDAS)):
         return False
-
-    herramientas = (
-        herramientas or []
-    )
-
-    herramientas_permitidas = {
-        "consultar_normativa",
-        "consultar_calendario",
-    }
-
-    # No guardar acciones personales
-    if herramientas:
-
-        if not set(
-            herramientas
-        ).issubset(
-            herramientas_permitidas
-        ):
-            return False
-
-
-    datos = cargar_cache()
-
-    pregunta_normalizada = (
-        pregunta
-        .strip()
-        .lower()
-    )
-
-
-    # Evitar duplicados exactos
-    for registro in datos:
-
-        if (
-            registro.get(
-                "pregunta",
-                ""
-            )
-            .strip()
-            .lower()
-            == pregunta_normalizada
-        ):
-            return False
-
-
-    embedding_pregunta = (
-        embeddings.embed_query(
-            pregunta
-        )
-    )
-
-
-    datos.append(
-        {
-            "pregunta": pregunta,
-            "respuesta": respuesta,
-            "herramientas": herramientas,
-            "embedding": embedding_pregunta
-        }
-    )
-
-
-    guardar_cache(
-        datos
-    )
-
+    texto = normalizar(respuesta)
+    if re.search(r'no (?:hay|existe|encontre|se encontro|se encuentra|se indica|se dispone|dispongo)|insuficiente|precisa|aclarar|no puedo', texto):
+        return False
+    if not any(normalizar(Path(f['source']).name).split('.')[0] in texto for f in fuentes if f.get('source')):
+        return False
+    registro = dict(pregunta=pregunta, respuesta=respuesta, herramientas=herramientas,
+                    session_id=session_id, cache_scope='session', fuentes=fuentes,
+                    policy_version=2, version_fuentes=version_fuentes(), expires_at=time.time()+3600,
+                    embedding=embedding(pregunta))
+    with LOCK:
+        datos = [r for r in cargar_cache() if r.get('expires_at', 0) > time.time()]
+        datos = [r for r in datos if (r.get('session_id'), r.get('pregunta')) != (session_id, pregunta)]
+        datos.append(registro)
+        CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        temporal = CACHE_FILE.with_suffix('.tmp')
+        temporal.write_text(json.dumps(datos[-200:], ensure_ascii=False), encoding='utf-8')
+        os.replace(temporal, CACHE_FILE)
     return True

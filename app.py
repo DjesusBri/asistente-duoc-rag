@@ -22,7 +22,8 @@ if str(AGENTE_DIR) not in sys.path:
     sys.path.append(str(AGENTE_DIR))
 
 
-from agente.agente import preguntar_agente
+from servicio import ejecutar_consulta
+from observabilidad.dashboard import mostrar_detalle
 
 from observabilidad.trazabilidad import (
     crear_session_id,
@@ -52,7 +53,7 @@ VERDE = "#2E7D32"
 ROJO = "#C62828"
 
 ESTADOS = {
-    "success": "Éxito",
+    "success": "Éxito técnico",
     "error": "Error",
 }
 
@@ -301,6 +302,8 @@ with st.sidebar:
         use_container_width=True,
     ):
 
+        from agente.agente import memoria_corta
+        memoria_corta.delete_thread(st.session_state.session_id)
         st.session_state.messages = []
 
         st.session_state.session_id = crear_session_id()
@@ -384,354 +387,22 @@ with tab_chat:
         # TRAZABILIDAD
         # =================================================
 
-        trace_id = crear_trace_id()
-
-        inicio = time.perf_counter()
-
-        herramientas_usadas = []
-
-        cache_hit = False
-
-        similitud_cache = None
-
-        pregunta_cache = None
-
-        modelo_utilizado = None
-
-        fallback_activado = False
-
-        # =================================================
-        # RESPUESTA
-        # =================================================
-
         with st.chat_message("assistant"):
-
-            with st.spinner(
-                "Analizando consulta..."
-            ):
-
-                try:
-
-                    # =====================================
-                    # BUSCAR EN CACHE
-                    # =====================================
-
-                    (
-                        respuesta_cache,
-                        similitud,
-                        pregunta_cache,
-                    ) = buscar_en_cache(
-                        pregunta
-                    )
-
-                    # =====================================
-                    # CACHE HIT
-                    # =====================================
-
-                    if respuesta_cache:
-
-                        respuesta = respuesta_cache
-
-                        cache_hit = True
-
-                        similitud_cache = round(
-                            similitud,
-                            4,
-                        )
-
-                        herramientas_usadas = []
-
-                    # =====================================
-                    # CACHE MISS
-                    # =====================================
-
-                    else:
-
-                        (
-                            respuesta,
-                            herramientas_usadas,
-                            modelo_utilizado,
-                            fallback_activado,
-                        ) = preguntar_agente(
-                            pregunta,
-                            thread_id=(
-                                st.session_state.session_id
-                            ),
-                        )
-
-                        # Guardar respuesta
-                        guardar_en_cache(
-                            pregunta=pregunta,
-                            respuesta=respuesta,
-                            herramientas=(
-                                herramientas_usadas
-                            ),
-                        )
-
-                    # =====================================
-                    # LATENCIA
-                    # =====================================
-
-                    fin = time.perf_counter()
-
-                    latencia_ms = (
-                        fin - inicio
-                    ) * 1000
-
-                    # =====================================
-                    # LOG EXITOSO
-                    # =====================================
-
-                    registrar_evento(
-                        session_id=(
-                            st.session_state.session_id
-                        ),
-                        trace_id=trace_id,
-                        consulta=pregunta,
-                        latencia_ms=latencia_ms,
-                        estado="success",
-                        herramientas=(
-                            herramientas_usadas
-                        ),
-                        modelo=(
-                            "cache"
-                            if cache_hit
-                            else modelo_utilizado
-                        ),
-                        cache_hit=cache_hit,
-                        similitud_cache=(
-                            similitud_cache
-                        ),
-                    )
-
-                    # =====================================
-                    # MOSTRAR RESPUESTA
-                    # =====================================
-
-                    st.markdown(
-                        respuesta
-                    )
-
-                    # =====================================
-                    # INFORMACIÓN TÉCNICA
-                    # =====================================
-
-                    with st.expander(
-                        "🔍 Información de ejecución"
-                    ):
-
-                        st.write(
-                            f"**Trace ID:** "
-                            f"`{trace_id}`"
-                        )
-
-                        st.write(
-                            f"**Latencia:** "
-                            f"{latencia_ms / 1000:.2f} "
-                            f"segundos"
-                        )
-
-                        st.write(
-                            "**Estado:** ✅ Success"
-                        )
-
-                        # =============================
-                        # MODELO / FALLBACK
-                        # =============================
-
-                        if cache_hit:
-
-                            st.write(
-                                "**Modelo utilizado:** "
-                                "Ninguno — respuesta desde caché"
-                            )
-
-                            st.write(
-                                "**Fallback:** No requerido"
-                            )
-
-                        else:
-
-                            st.write(
-                                f"**Modelo utilizado:** "
-                                f"`{modelo_utilizado}`"
-                            )
-
-                            if fallback_activado:
-
-                                st.warning(
-                                    "⚠️ Se activó el modelo "
-                                    "de respaldo."
-                                )
-
-                                st.write(
-                                    "**Fallback:** Activado"
-                                )
-
-                            else:
-
-                                st.write(
-                                    "**Fallback:** No requerido"
-                                )
-
-                        # =============================
-                        # CACHE
-                        # =============================
-
-                        if cache_hit:
-
-                            st.write(
-                                "**Caché semántica:** "
-                                "⚡ HIT"
-                            )
-
-                            st.write(
-                                f"**Similitud:** "
-                                f"{similitud_cache * 100:.2f}%"
-                            )
-
-                            st.write(
-                                "**Llamada al LLM:** "
-                                "Evitada"
-                            )
-
-                            if pregunta_cache:
-
-                                st.write(
-                                    "**Consulta similar "
-                                    "encontrada:**"
-                                )
-
-                                st.caption(
-                                    pregunta_cache
-                                )
-
-                        else:
-
-                            st.write(
-                                "**Caché semántica:** "
-                                "MISS"
-                            )
-
-                            st.write(
-                                "**Llamada al LLM:** "
-                                "Ejecutada"
-                            )
-
-                        # =============================
-                        # TOOLS
-                        # =============================
-
-                        if herramientas_usadas:
-
-                            st.write(
-                                "**Herramientas utilizadas:**"
-                            )
-
-                            for herramienta in herramientas_usadas:
-
-                                st.write(
-                                    f"- `{herramienta}`"
-                                )
-
-                        elif cache_hit:
-
-                            st.write(
-                                "**Herramientas utilizadas:** "
-                                "No ejecutadas por reutilización "
-                                "de caché"
-                            )
-
-                        else:
-
-                            st.write(
-                                "**Herramientas utilizadas:** "
-                                "Ninguna"
-                            )
-
-                # =================================================
-                # ERROR
-                # =================================================
-
-                except Exception as error:
-
-                    fin = time.perf_counter()
-
-                    latencia_ms = (
-                        fin - inicio
-                    ) * 1000
-
-                    registrar_evento(
-                        session_id=(
-                            st.session_state.session_id
-                        ),
-                        trace_id=trace_id,
-                        consulta=pregunta,
-                        latencia_ms=latencia_ms,
-                        estado="error",
-                        error=str(error),
-                        herramientas=(
-                            herramientas_usadas
-                        ),
-                        modelo=(
-                            modelo_utilizado
-                            if modelo_utilizado
-                            else "desconocido"
-                        ),
-                        cache_hit=cache_hit,
-                        similitud_cache=(
-                            similitud_cache
-                        ),
-                    )
-
-                    respuesta = (
-                        "Ocurrió un error al procesar "
-                        f"la consulta: {error}"
-                    )
-
-                    st.error(
-                        respuesta
-                    )
-
-                    with st.expander(
-                        "🔍 Información del error"
-                    ):
-
-                        st.write(
-                            f"**Trace ID:** "
-                            f"`{trace_id}`"
-                        )
-
-                        st.write(
-                            f"**Latencia:** "
-                            f"{latencia_ms / 1000:.2f} "
-                            f"segundos"
-                        )
-
-                        st.write(
-                            "**Estado:** ❌ Error"
-                        )
-
-                        st.write(
-                            f"**Detalle:** `{error}`"
-                        )
-
-                        if modelo_utilizado:
-
-                            st.write(
-                                f"**Modelo intentado:** "
-                                f"`{modelo_utilizado}`"
-                            )
-
-                        if fallback_activado:
-
-                            st.write(
-                                "**Fallback:** Activado"
-                            )
-
-        # =================================================
-        # GUARDAR RESPUESTA EN HISTORIAL
-        # =================================================
+            with st.spinner("Analizando consulta..."):
+                resultado = ejecutar_consulta(
+                    pregunta, st.session_state.session_id,
+                    sin_historial=len(st.session_state.messages) == 1,
+                )
+            respuesta = resultado["respuesta"]
+            st.markdown(respuesta)
+            with st.expander("🔍 Información de ejecución"):
+                st.json({k: resultado[k] for k in [
+                    "trace_id", "estado_tecnico", "calidad", "modelo", "fallback_activado",
+                    "fallback_motivo", "cache_status", "cache_guardada", "latencia_ms",
+                    "tiempo_llm_ms", "tool_timings", "total_tokens", "reintentos",
+                    "herramientas_esperadas", "herramientas_faltantes", "validacion_institucional",
+                    "herramientas_faltantes_iniciales", "incidencias_resueltas", "reintentos_herramientas",
+                ]})
 
         st.session_state.messages.append(
             {
@@ -764,6 +435,8 @@ with tab_dashboard:
 
     df_logs = cargar_logs()
 
+    mostrar_detalle(df_logs)
+
     # =====================================================
     # MÉTRICAS PRINCIPALES
     # =====================================================
@@ -784,7 +457,7 @@ with tab_dashboard:
     with col2:
 
         st.metric(
-            "Tasa de éxito",
+            "Tasa de éxito técnico",
             f"{metricas['tasa_exito']:.1f}%",
         )
 
@@ -1246,7 +919,7 @@ with tab_dashboard:
         )
 
         st.write(
-            f"**Tasa de éxito:** "
+            f"**Tasa de éxito técnico:** "
             f"{metricas['tasa_exito']:.1f}%."
         )
 

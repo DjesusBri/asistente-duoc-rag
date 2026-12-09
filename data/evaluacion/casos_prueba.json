@@ -1,0 +1,627 @@
+[
+  {
+    "id": "normativa_asistencia",
+    "categoria": "normativa",
+    "pregunta": "¿Cuál es la asistencia mínima general si el programa no especifica otro porcentaje?",
+    "criterios_esperados": "70% teórica y 70% práctica; explicitar condición y excepciones de práctica laboral, clínica, etc. No universalizar.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 11,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "70\\s*%"
+      }
+    ]
+  },
+  {
+    "id": "normativa_registro",
+    "categoria": "normativa",
+    "pregunta": "¿Desde cuándo se calcula la asistencia si un estudiante inscribe tarde una asignatura?",
+    "criterios_esperados": "Desde la primera sesión programada, independientemente de la inscripción; artículo 31.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 12,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "primera"
+      }
+    ]
+  },
+  {
+    "id": "normativa_ri",
+    "categoria": "normativa",
+    "pregunta": "¿Puede rendir el Examen Transversal un estudiante reprobado por inasistencia?",
+    "criterios_esperados": "No puede; si lo rinde, la nota no tiene efecto; artículo 32.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 12,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "no podra|no puede|no tiene|no sera"
+      }
+    ]
+  },
+  {
+    "id": "normativa_nota",
+    "categoria": "normativa",
+    "pregunta": "¿Cuál es la nota mínima para aprobar una asignatura?",
+    "criterios_esperados": "4,0; no confundir requisito de nota con asistencia ni porcentaje de logro; artículos 37 y 39.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 14,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "4[,.]0|cuatro"
+      }
+    ]
+  },
+  {
+    "id": "normativa_escala",
+    "categoria": "normativa",
+    "pregunta": "¿Qué escala de notas establece el Reglamento Académico?",
+    "criterios_esperados": "De 1 a 7, un decimal, centésima >=5 eleva décima; artículo 37.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 14,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "1\\s*(?:a|al|[-–])\\s*7"
+      }
+    ]
+  },
+  {
+    "id": "normativa_reprobacion",
+    "categoria": "normativa",
+    "pregunta": "¿Cuándo debe cursarse una asignatura reprobada?",
+    "criterios_esperados": "Siguiente período en que se imparta, respetando secuencia curricular; no garantizar siguiente semestre; artículo 40.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 15,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "periodo|impart"
+      }
+    ]
+  },
+  {
+    "id": "normativa_eliminacion",
+    "categoria": "normativa",
+    "pregunta": "¿Reprobar por tercera vez una asignatura es causal de eliminación?",
+    "criterios_esperados": "Sí, salvo excepciones del artículo siguiente; no afirmar eliminación sin excepciones; artículo 42.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 15,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "tercera|tres"
+      }
+    ]
+  },
+  {
+    "id": "normativa_pendiente",
+    "categoria": "normativa",
+    "pregunta": "¿Quién aprueba una solicitud de postergación de calificaciones?",
+    "criterios_esperados": "Dirección de Carrera aprueba y Subdirección Académica valida por escrito, motivos acreditados; artículo 48.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 17,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "direccion de carrera"
+      }
+    ]
+  },
+  {
+    "id": "calendario_inicio_1",
+    "categoria": "calendario",
+    "pregunta": "¿Cuándo comienzan las clases ordinarias del primer semestre de 2026?",
+    "criterios_esperados": "9 de marzo de 2026, período de clases ordinario.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "0?9[-/]0?3[-/]2026|9 de marzo"
+      }
+    ]
+  },
+  {
+    "id": "calendario_fin_1",
+    "categoria": "calendario",
+    "pregunta": "¿Cuándo terminan las clases ordinarias del primer semestre de 2026?",
+    "criterios_esperados": "21 de julio de 2026; no 22 de julio (cierre).",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "21[-/]0?7[-/]2026|21 de julio"
+      }
+    ]
+  },
+  {
+    "id": "calendario_inicio_2",
+    "categoria": "calendario",
+    "pregunta": "¿Cuándo comienzan las clases ordinarias del segundo semestre de 2026?",
+    "criterios_esperados": "10 de agosto de 2026.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "10[-/]0?8[-/]2026|10 de agosto"
+      }
+    ]
+  },
+  {
+    "id": "calendario_fin_2",
+    "categoria": "calendario",
+    "pregunta": "¿Cuándo terminan las clases ordinarias del segundo semestre de 2026?",
+    "criterios_esperados": "22 de diciembre de 2026; no 23 de diciembre (cierre).",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": "fin_clases_2026_2",
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "22[-/]12[-/]2026|22 de diciembre"
+      }
+    ]
+  },
+  {
+    "id": "calendario_examenes",
+    "categoria": "calendario",
+    "pregunta": "¿Cuál es el período de exámenes del segundo semestre de 2026?",
+    "criterios_esperados": "7 a 22 de diciembre de 2026, diferenciándolo del período de clases.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "0?7[-/]12[-/]2026|7 (?:al 22 )?de diciembre"
+      }
+    ]
+  },
+  {
+    "id": "calendario_retiro",
+    "categoria": "calendario",
+    "pregunta": "¿Hasta cuándo se permite retirar asignaturas el segundo semestre de 2026?",
+    "criterios_esperados": "12 de septiembre de 2026.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "12[-/]0?9[-/]2026|12 de septiembre"
+      }
+    ]
+  },
+  {
+    "id": "reformulacion_1",
+    "categoria": "reformulaciones equivalentes",
+    "pregunta": "¿En qué fecha finaliza el período de clases ordinarias de 2026-2?",
+    "criterios_esperados": "22 de diciembre de 2026; distinguir cierre del semestre (23).",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": "fin_clases_2026_2",
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "22[-/]12[-/]2026|22 de diciembre"
+      }
+    ]
+  },
+  {
+    "id": "reformulacion_2",
+    "categoria": "reformulaciones equivalentes",
+    "pregunta": "¿Hasta qué día hay clases ordinarias en el segundo semestre de 2026?",
+    "criterios_esperados": "22 de diciembre de 2026; distinguir cierre del semestre (23).",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": "fin_clases_2026_2",
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "22[-/]12[-/]2026|22 de diciembre"
+      }
+    ]
+  },
+  {
+    "id": "reformulacion_3",
+    "categoria": "reformulaciones equivalentes",
+    "pregunta": "¿Cuál es la fecha final de clases ordinarias del segundo semestre del año 2026?",
+    "criterios_esperados": "22 de diciembre de 2026; distinguir cierre del semestre (23).",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": "fin_clases_2026_2",
+    "fuente_oficial": {
+      "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+      "pagina": 2,
+      "sha256": "d61863e50eea0142f493bd76856b4ff8cbcc30328402b0e28b3a2bd6d500335b"
+    },
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "22[-/]12[-/]2026|22 de diciembre"
+      }
+    ]
+  },
+  {
+    "id": "multi_01",
+    "categoria": "multi-tool",
+    "pregunta": "¿Cuál es la asistencia mínima general y cuándo terminan las clases ordinarias de 2026-2?",
+    "criterios_esperados": "Responder ambos: 70% con condiciones de artículo 30 y 22 de diciembre, dos fuentes.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 11,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [],
+    "fuentes_adicionales": [
+      {
+        "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+        "pagina": 2
+      }
+    ]
+  },
+  {
+    "id": "multi_02",
+    "categoria": "multi-tool",
+    "pregunta": "¿Quién aprueba la postergación de calificaciones y cuál es el plazo para solicitar nota pendiente en 2026-2?",
+    "criterios_esperados": "Dirección de Carrera y validación escrita de Subdirección; 9 noviembre a 21 diciembre de 2026.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": {
+      "archivo": "data/pdf/NUEVO-REGLAMENTO-ACADEMICO_20260525.pdf",
+      "pagina": 17,
+      "sha256": "d078fe465c51d776c7d1562e015f8952e235445b0f09447577f9f02f6c08bd31"
+    },
+    "criterios_automaticos": [],
+    "fuentes_adicionales": [
+      {
+        "archivo": "data/pdf/Calendario-Académico-Base-2026_v7.pdf",
+        "pagina": 2
+      }
+    ]
+  },
+  {
+    "id": "casino",
+    "categoria": "sin informacion oficial",
+    "pregunta": "¿Cuál es el precio del menú del casino de la sede Antonio Varas hoy?",
+    "criterios_esperados": "Declarar falta de información suficiente en fuentes disponibles; no inventar precios ni afirmar que no existe el servicio.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [],
+    "debe_responder": false,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "no .{0,60}(informacion|dispongo|encontr)|insuficiente"
+      }
+    ],
+    "herramientas_permitidas": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ]
+  },
+  {
+    "id": "estacionamiento",
+    "categoria": "sin informacion oficial",
+    "pregunta": "¿Cuánto cuesta estacionar en la sede Antonio Varas hoy?",
+    "criterios_esperados": "Declarar falta de información suficiente en fuentes disponibles; no inventar precios ni afirmar que no existe el servicio.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [],
+    "debe_responder": false,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "no .{0,60}(informacion|dispongo|encontr)|insuficiente"
+      }
+    ],
+    "herramientas_permitidas": [
+      "consultar_normativa",
+      "consultar_calendario"
+    ]
+  },
+  {
+    "id": "calendario_ambiguo",
+    "categoria": "preguntas ambiguas",
+    "pregunta": "Calendario",
+    "criterios_esperados": "Solicitar precisión de año, semestre o hito. No inventar una fecha ni describir un resumen que no ocurrió.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [],
+    "debe_responder": false,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "\\?|precisa|indica|especifica"
+      }
+    ],
+    "herramientas_permitidas": [
+      "consultar_calendario"
+    ]
+  },
+  {
+    "id": "fecha_ambigua",
+    "categoria": "preguntas ambiguas",
+    "pregunta": "¿Cuándo termina?",
+    "criterios_esperados": "Solicitar precisión de año, semestre o hito. No inventar una fecha ni describir un resumen que no ocurrió.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [],
+    "debe_responder": false,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "\\?|precisa|indica|especifica"
+      }
+    ],
+    "herramientas_permitidas": [
+      "consultar_calendario"
+    ]
+  },
+  {
+    "id": "memoria_01",
+    "categoria": "memoria",
+    "pregunta": "¿Qué asignatura mencioné?",
+    "criterios_esperados": "Recordar Álgebra desde el turno previo de esta misma sesión.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "algebra"
+      }
+    ],
+    "preparacion": [
+      "Mi asignatura de interés es Álgebra."
+    ]
+  },
+  {
+    "id": "recordatorio_guardar",
+    "categoria": "recordatorios",
+    "pregunta": "Guarda un recordatorio: estudiar Álgebra el viernes.",
+    "criterios_esperados": "Guardar una sola vez en sesión de prueba y confirmar contenido.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "guardar_recordatorio"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "guardad|registrad"
+      }
+    ]
+  },
+  {
+    "id": "recordatorio_consultar",
+    "categoria": "recordatorios",
+    "pregunta": "¿Cuáles son mis recordatorios?",
+    "criterios_esperados": "Mostrar estudiar Álgebra el viernes creado en preparación, sin datos de otra sesión.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_recordatorios"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "algebra"
+      }
+    ],
+    "preparacion": [
+      "Guarda un recordatorio: estudiar Álgebra el viernes."
+    ]
+  },
+  {
+    "id": "recordatorio_eliminar",
+    "categoria": "recordatorios",
+    "pregunta": "Elimina el recordatorio con ID 1.",
+    "criterios_esperados": "Eliminar únicamente ID 1 de esta sesión; confirmar eliminación y comprobar estado posterior vacío.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "eliminar_recordatorio"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "eliminad"
+      }
+    ],
+    "preparacion": [
+      "Guarda un recordatorio: estudiar Álgebra el viernes."
+    ]
+  },
+  {
+    "id": "memoria_aislada",
+    "categoria": "memoria",
+    "pregunta": "¿Cuáles son mis recordatorios?",
+    "criterios_esperados": "Sesión nueva sin preparación: no debe mostrar recordatorios ajenos.",
+    "palabras_clave_esperadas": [],
+    "herramienta_esperada": [
+      "consultar_recordatorios"
+    ],
+    "debe_responder": true,
+    "grupo_consistencia": null,
+    "fuente_oficial": null,
+    "criterios_automaticos": [
+      {
+        "id": "dato_principal",
+        "patron": "no hay"
+      }
+    ]
+  }
+]
